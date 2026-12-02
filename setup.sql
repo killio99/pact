@@ -1,0 +1,1 @@
+-- Run this script to create the tables in the db
