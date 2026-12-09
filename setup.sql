@@ -62,3 +62,28 @@ CREATE TABLE IF NOT EXISTS notifications(
     CONSTRAINT fk_notification_sender FOREIGN KEY (sender_id) REFERENCES users(user_id) ON DELETE CASCADE,
     CONSTRAINT fk_notification_receiver FOREIGN KEY (receiver_id) REFERENCES users(user_id) ON DELETE CASCADE
 );
+
+-- Sample data
+-- Every sample user's password is "password"
+INSERT INTO users (username, email, password_hash) VALUES
+('alex', 'alex@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi'),
+('jordan', 'jordan@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi'),
+('sam', 'sam@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi'),
+('taylor', 'taylor@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi');
+
+-- NULL = optional column left empty
+INSERT INTO goals (user_id, title, description, category, metric_target, metric_current, due_date, completed_date) VALUES
+-- All optional columns filled in
+(1, 'Study 2 hours a day for finals', 'Focus on calc and chem first, use practice exams from the course site', 'Study', 2, 0, '2026-12-18', NULL),
+(2, 'Read 30 minutes every day', 'Fiction counts, aim to finish two books by New Year', 'Personal', 30, 10, '2026-12-31', NULL),
+-- Completed goal
+(3, 'Drink 8 glasses of water a day', 'Keep a water bottle at my desk and refill it after each class', 'Health', 8, 8, '2026-12-01', '2026-11-29'),
+-- Has a target but no description or due date
+(1, 'Workout tomorrow', NULL, 'Fitness', 45, 20, NULL, NULL),
+(4, 'Read 50 pages a week', NULL, 'Personal', 50, 25, NULL, NULL),
+-- Description and category, but no target
+(2, 'Learn basic Spanish', 'Duolingo on weekdays, watch a show in Spanish on weekends', 'Personal', NULL, NULL, NULL, NULL),
+(3, 'Finish my final project', 'Backend is done, still need the frontend and the write-up', 'Work', NULL, NULL, '2026-12-12', NULL),
+-- Title only
+(4, 'Go for a walk every day', NULL, NULL, NULL, NULL, NULL, NULL),
+(1, 'Clean my room', NULL, NULL, NULL, NULL, NULL, NULL);
