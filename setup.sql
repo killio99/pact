@@ -6,6 +6,8 @@ CREATE TABLE IF NOT EXISTS users (
     user_id INT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(50) NOT NULL UNIQUE,
     email VARCHAR(100) NOT NULL UNIQUE,
+    first_name varchar(100) NOT NULL,
+    last_name varchar(100) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     -- Filled in automatically on INSERT; leave it out of the query in code
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
@@ -65,11 +67,11 @@ CREATE TABLE IF NOT EXISTS notifications(
 
 -- Sample data
 -- Every sample user's password is "password"
-INSERT INTO users (username, email, password_hash) VALUES
-('alex', 'alex@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi'),
-('jordan', 'jordan@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi'),
-('sam', 'sam@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi'),
-('taylor', 'taylor@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi');
+INSERT INTO users (username, email, first_name, last_name, password_hash) VALUES
+('alex', 'alex@example.com', 'Alex', 'Rivera', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi'),
+('jordan', 'jordan@example.com', 'Jordan', 'Lee', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi'),
+('sam', 'sam@example.com', 'Sam', 'Patel', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi'),
+('taylor', 'taylor@example.com', 'Taylor', 'Nguyen', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi');
 
 -- NULL = optional column left empty
 INSERT INTO goals (user_id, title, description, category, metric_target, metric_current, due_date, completed_date) VALUES
