@@ -3,7 +3,7 @@
     require_once 'db.php';
 
     if (!empty($_SESSION['username'])){
-        header('Location: '); //send to home/goals page
+        header('Location: goals.php'); //send to home/goals page
     }
 
     $error = null;
@@ -15,7 +15,7 @@
         try {
             # Fetch user in the database
             $stmt = $pdo->prepare(
-            'SELECT * FROM users WHERE user_name = :username'
+            'SELECT * FROM users WHERE username = :username'
             );
 
             // executes with the variable passed in
@@ -25,14 +25,14 @@
             // since username are unique, there should only ever be one row returned
             $user = $stmt->fetch(); 
 
-            $valid = $user && password_verify($password, $user['password']);
+            $valid = $user && password_verify($password, $user['password_hash']);
 
             if ($valid) {
                 // should we add a last_login_date_time to users?
 
                 $_SESSION['username'] = $username;
                 $_SESSION['last_activity'] = time(); // Store the current timestamp for session timeout tracking
-                header('Location: ');
+                header('Location: goals.php');
                 exit();
 
             } else {

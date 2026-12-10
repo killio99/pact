@@ -29,18 +29,18 @@
             try {
                 $stmt = $pdo->prepare(
                     'INSERT INTO users 
-                    (user_name, email, first_name, last_name, password) 
-                    VALUES (:user_name, :email, :first_name, :last_name, :password)'
+                    (username, email, first_name, last_name, password_hash) 
+                    VALUES (:username, :email, :first_name, :last_name, :password_hash)'
                 );
 
                 //the fields role, and account_status are not included in the insert statement, 
                 // so they will be set to their default values, which is user and active respectively
                 $stmt->execute([
-                    'user_name' => $username,
+                    'username' => $username,
                     'email' => $email,
                     'first_name' => $first_name,
                     'last_name' => $last_name,
-                    'password' => $hashed_password,
+                    'password_hash' => $hashed_password,
                 ]);
                 
                 header('Location: login.php'); #redirect to login page after successful registration

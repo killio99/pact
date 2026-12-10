@@ -1,15 +1,28 @@
 <?php
 require_once 'db.php';
+require_once 'auth.php';
 
-$search = isset($_GET['search']) ? $_GET['search'] : '';
+//sets search to $_GET['search'] if it exists, otherwise its ''
+$search = $_GET['search'] ?? '';
+
+//can be current user, or also a different user you are viewing if its a friend
+$username = $_SESSION['username'] ?? '';
 
 // Search Goals
 if (!empty($search)) {
-    $query = "SELECT * FROM goals WHERE title LIKE :search ORDER BY goal_id DESC";
+    $query = "SELECT * FROM goals 
+            WHERE title LIKE :search 
+            AND username = :username 
+            ORDER BY goal_id DESC";
     $stmt = $pdo->prepare($query);
-    $stmt->execute([':search' => '%' . $search . '%']);
+    $stmt->execute([
+        ':search' => '%' . $search . '%',
+        ':username' => $username
+    ]);
 } else {
-    $stmt = $pdo->query("SELECT * FROM goals ORDER BY goal_id DESC");
+    $query = "SELECT * FROM goals WHERE username = :username ORDER BY goal_id DESC";
+    $stmt = $pdo->prepare($query);
+    $stmt->execute([':username' => $username]);
 }
 
 $goals = $stmt->fetchAll();
