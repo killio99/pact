@@ -31,6 +31,7 @@
                 // should we add a last_login_date_time to users?
 
                 $_SESSION['username'] = $username;
+                 $_SESSION['user_id'] = $user['user_id'];
                 $_SESSION['last_activity'] = time(); // Store the current timestamp for session timeout tracking
                 header('Location: goals.php');
                 exit();

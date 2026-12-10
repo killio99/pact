@@ -6,7 +6,7 @@ require_once 'auth.php';
 $search = $_GET['search'] ?? '';
 
 //can be current user, or also a different user you are viewing if its a friend
-$username = $_SESSION['username'] ?? '';
+$user_id = $_SESSION['user_id'] ?? 0;
 
 // Handle POST actions (delete / update) before loading goals
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -14,19 +14,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id     = $_POST['id'] ?? '';
 
     if ($action === 'delete') {
-        $stmt = $pdo->prepare("DELETE FROM goals WHERE goal_id = :id AND username = :username");
-        $stmt->execute([':id' => $id, ':username' => $username]);
+        $stmt = $pdo->prepare("DELETE FROM goals WHERE goal_id = :id AND user_id = :user_id");
+        $stmt->execute([':id' => $id, ':user_id' => $user_id]);
     }
 
     if ($action === 'update') {
         //is not null prevents unquantifiable goals from being incremented
         $stmt = $pdo->prepare("UPDATE goals SET metric_current = metric_current + 1
-                                WHERE goal_id = :id AND username = :username
+                                WHERE goal_id = :id AND user_id = :user_id
                                 AND metric_current IS NOT NULL");
-        $stmt->execute([':id' => $id, ':username' => $username]);
+        $stmt->execute([':id' => $id, ':user_id' => $user_id]);
     }
 
-    header("Location: index.php");
+    header("Location: goals.php");
     exit();
 }
 
@@ -34,17 +34,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 if (!empty($search)) {
     $query = "SELECT * FROM goals 
             WHERE title LIKE :search 
-            AND username = :username 
+            AND user_id = :user_id 
             ORDER BY goal_id DESC";
     $stmt = $pdo->prepare($query);
     $stmt->execute([
         ':search' => '%' . $search . '%',
-        ':username' => $username
+        ':user_id' => $user_id
     ]);
 } else {
-    $query = "SELECT * FROM goals WHERE username = :username ORDER BY goal_id DESC";
+    $query = "SELECT * FROM goals WHERE user_id = :user_id ORDER BY goal_id DESC";
     $stmt = $pdo->prepare($query);
-    $stmt->execute([':username' => $username]);
+    $stmt->execute([':user_id' => $user_id]);
 }
 
 $goals = $stmt->fetchAll();
@@ -155,7 +155,7 @@ $goals = $stmt->fetchAll();
 
     <h2>Goal Management</h2>
 
-    <form method="GET" action="index.php" class="search-bar">
+    <form method="GET" action="goals.php" class="search-bar">
 
         <input type="text" name="search"
             placeholder="Search goals..."
@@ -164,7 +164,7 @@ $goals = $stmt->fetchAll();
         <button type="submit" class="btn">Search</button>
 
         <?php if (!empty($search)): ?>
-            <a href="index.php" class="btn btn-secondary">Clear</a>
+            <a href="goals.php" class="btn btn-secondary">Clear</a>
         <?php endif; ?>
 
     </form>
@@ -189,7 +189,7 @@ $goals = $stmt->fetchAll();
                 <?php foreach ($goals as $goal): ?>
 
                 <tr>
-                    <td><?= htmlspecialchars($goal['username']) ?></td>
+                    <td><?= htmlspecialchars($goal['goal_id']) ?></td>
 
                     <td><?= htmlspecialchars($goal['title']) ?></td>
 
@@ -208,7 +208,7 @@ $goals = $stmt->fetchAll();
                     <td>
                         <!-- Changes use POST forms; Edit is a link since it only views a page -->
                         <?php if ($goal['metric_current'] !== null): ?>
-                            <form method="POST" action="index.php" style="display:inline">
+                            <form method="POST" action="goals.php" style="display:inline">
                                 <input type="hidden" name="action" value="update">
                                 <input type="hidden" name="id" value="<?= $goal['goal_id'] ?>">
                                 <button type="submit" class="btn btn-sm btn-secondary">+ Progress</button>
@@ -220,7 +220,7 @@ $goals = $stmt->fetchAll();
                             Edit
                         </a>
 
-                        <form method="POST" action="index.php" style="display:inline"
+                        <form method="POST" action="goals.php" style="display:inline"
                             onsubmit="return confirm('Delete this goal?')">
                             <input type="hidden" name="action" value="delete">
                             <input type="hidden" name="id" value="<?= $goal['goal_id'] ?>">
