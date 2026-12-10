@@ -211,16 +211,24 @@ if (isset($_GET['action']) && $_GET['action'] === 'update' && isset($_GET['id'])
                     <td>
                         <!-- Using links with query params replaces writing forms for each -->
                         <?php if ($goal['metric_current'] !== null): ?>
-                            <a href="index.php?action=update&id=<?= $goal['goal_id'] ?>" class="btn btn-sm btn-secondary">+ Progress</a>
+                            <form method="POST" action="index.php" style="display:inline">
+                                <input type="hidden" name="action" value="update">
+                                <input type="hidden" name="id" value="<?= $goal['goal_id'] ?>">
+                                <button type="submit" class="btn btn-sm btn-secondary">+ Progress</button>
+                            </form>
                         <?php endif; ?>
-
+                        
+                        <!-- send to edit page or modal form -->
                         <a href="edit_goal.php?id=<?= $goal['goal_id'] ?>" class="btn btn-sm">
                             Edit
                         </a>
 
-                        <a href="index.php?action=delete&id=<?= $goal['goal_id'] ?>" class="btn btn-sm btn-danger" onclick="return confirm('Delete this goal?')">
-                            Delete
-                        </a>
+                        <form method="POST" action="index.php" style="display:inline"
+                            onsubmit="return confirm('Delete this goal?')">
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="id" value="<?= $goal['goal_id'] ?>">
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        </form>
                     </td>
                 </tr>
 
