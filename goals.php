@@ -31,8 +31,8 @@ $goals = $stmt->fetchAll();
 if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['id'])) {
     $delete_id = $_GET['id'];
 
-    $del_stmt = $pdo->prepare("DELETE FROM goals WHERE goal_id = :id");
-    $del_stmt->execute([':id' => $delete_id]);
+    $del_stmt = $pdo->prepare("DELETE FROM goals WHERE goal_id = :id AND username = :username");
+    $del_stmt->execute([':id' => $delete_id, ':username' => $username]);
 
     header("Location: index.php");
     exit();
@@ -42,16 +42,11 @@ if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['id'])
 if (isset($_GET['action']) && $_GET['action'] === 'update' && isset($_GET['id'])) {
     $goal_id = $_GET['id'];
 
-    $get_goal = $pdo->prepare("SELECT metric_current FROM goals WHERE goal_id = :id");
-    $get_goal->execute([':id' => $goal_id]);
-    $current = $get_goal->fetch();
-
-    if ($current) {
-        $new_metric = $current['metric_current'] + 1;
-
-        $update_goal = $pdo->prepare("UPDATE goals SET metric_current = :metric WHERE goal_id = :id");
-        $update_goal->execute([':metric' => $new_metric, ':id' => $goal_id]);
-    }
+    $stmt = $pdo->prepare("UPDATE goals SET metric_current = metric_current + 1
+                            WHERE goal_id =: id AND username = :username
+                            AND metric_current IS NOT NULL");
+                            //is not null prevents unquantifiable goals from being incremented
+    $stmt->execute([':id' => $goal_id, ':username' => $username]);
 
     header("Location: index.php");
     exit();
@@ -205,18 +200,19 @@ if (isset($_GET['action']) && $_GET['action'] === 'update' && isset($_GET['id'])
 
                     <td><?= htmlspecialchars($goal['category'] ?? '') ?></td>
 
-                    <td><?= htmlspecialchars($goal['metric_target'] ?? 'N/A') ?></td>
+                    <td><?= htmlspecialchars($goal['metric_target'] ?? '') ?></td>
 
                     <td>
                         <?= htmlspecialchars($goal['metric_current'] ?? '0') ?>
                         /
-                        <?= htmlspecialchars($goal['metric_target'] ?? 'N/A') ?>
+                        <?= htmlspecialchars($goal['metric_target'] ?? '') ?>
                     </td>
 
                     <td>
-                        <a href="index.php?action=update&id=<?= $goal['goal_id'] ?>" class="btn btn-sm btn-secondary">
-                            + Progress
-                        </a>
+                        <!-- Using links with query params replaces writing forms for each -->
+                        <?php if ($goal['metric_current'] !== null): ?>
+                            <a href="index.php?action=update&id=<?= $goal['goal_id'] ?>" class="btn btn-sm btn-secondary">+ Progress</a>
+                        <?php endif; ?>
 
                         <a href="edit_goal.php?id=<?= $goal['goal_id'] ?>" class="btn btn-sm">
                             Edit
