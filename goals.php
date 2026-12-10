@@ -8,6 +8,28 @@ $search = $_GET['search'] ?? '';
 //can be current user, or also a different user you are viewing if its a friend
 $username = $_SESSION['username'] ?? '';
 
+// Handle POST actions (delete / update) before loading goals
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = $_POST['action'] ?? '';
+    $id     = $_POST['id'] ?? '';
+
+    if ($action === 'delete') {
+        $stmt = $pdo->prepare("DELETE FROM goals WHERE goal_id = :id AND username = :username");
+        $stmt->execute([':id' => $id, ':username' => $username]);
+    }
+
+    if ($action === 'update') {
+        //is not null prevents unquantifiable goals from being incremented
+        $stmt = $pdo->prepare("UPDATE goals SET metric_current = metric_current + 1
+                                WHERE goal_id = :id AND username = :username
+                                AND metric_current IS NOT NULL");
+        $stmt->execute([':id' => $id, ':username' => $username]);
+    }
+
+    header("Location: index.php");
+    exit();
+}
+
 // Search Goals
 if (!empty($search)) {
     $query = "SELECT * FROM goals 
@@ -26,31 +48,6 @@ if (!empty($search)) {
 }
 
 $goals = $stmt->fetchAll();
-
-// Handle Delete Request
-if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['id'])) {
-    $delete_id = $_GET['id'];
-
-    $del_stmt = $pdo->prepare("DELETE FROM goals WHERE goal_id = :id AND username = :username");
-    $del_stmt->execute([':id' => $delete_id, ':username' => $username]);
-
-    header("Location: index.php");
-    exit();
-}
-
-// Handle Metric Update Request
-if (isset($_GET['action']) && $_GET['action'] === 'update' && isset($_GET['id'])) {
-    $goal_id = $_GET['id'];
-
-    $stmt = $pdo->prepare("UPDATE goals SET metric_current = metric_current + 1
-                            WHERE goal_id =: id AND username = :username
-                            AND metric_current IS NOT NULL");
-                            //is not null prevents unquantifiable goals from being incremented
-    $stmt->execute([':id' => $goal_id, ':username' => $username]);
-
-    header("Location: index.php");
-    exit();
-}
 ?>
 
 <!DOCTYPE html>
@@ -209,7 +206,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'update' && isset($_GET['id'])
                     </td>
 
                     <td>
-                        <!-- Using links with query params replaces writing forms for each -->
+                        <!-- Changes use POST forms; Edit is a link since it only views a page -->
                         <?php if ($goal['metric_current'] !== null): ?>
                             <form method="POST" action="index.php" style="display:inline">
                                 <input type="hidden" name="action" value="update">
