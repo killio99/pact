@@ -139,6 +139,19 @@ $goals = $stmt->fetchAll();
             border-radius: 4px;
             flex-grow: 1;
         }
+
+        .goal-container {
+        display: flex;
+        gap: 20px;
+        align-items: flex-start;
+        }
+        .goal-container .card:first-child {
+            flex: 2;
+        }
+
+        .goal-container .card:last-child {
+            flex: 1;
+        }
     </style>
 </head>
 
@@ -151,6 +164,7 @@ $goals = $stmt->fetchAll();
     </a>
 </div>
 
+<div class="goal-container">
 <div class="card">
 
     <h2>Goal Management</h2>
@@ -238,7 +252,72 @@ $goals = $stmt->fetchAll();
 
         </tbody>
     </table>
+    </div>
 
+
+    <div class="card">
+    <h2>Goal History</h2>
+
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Description</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            <?php if (count($goals) > 0): ?>
+
+                <?php foreach ($goals as $goal): ?>
+
+                <tr>
+                    <td><?= htmlspecialchars($goal['title']) ?></td>
+
+                    <td><?= htmlspecialchars($goal['description'] ?? '') ?></td>
+
+                    <td>
+                        <!-- Changes use POST forms; Edit is a link since it only views a page -->
+                        <?php if ($goal['metric_current'] !== null): ?>
+                            <form method="POST" action="goals.php" style="display:inline">
+                                <input type="hidden" name="action" value="update">
+                                <input type="hidden" name="id" value="<?= $goal['goal_id'] ?>">
+                                <button type="submit" class="btn btn-sm btn-secondary">+ Progress</button>
+                            </form>
+                        <?php endif; ?>
+                        
+                        <!-- send to edit page or modal form -->
+                        <a href="edit_goal.php?id=<?= $goal['goal_id'] ?>" class="btn btn-sm">
+                            Edit
+                        </a>
+
+                        <form method="POST" action="goals.php" style="display:inline"
+                            onsubmit="return confirm('Delete this goal?')">
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="id" value="<?= $goal['goal_id'] ?>">
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+
+                <?php endforeach; ?>
+
+            <?php else: ?>
+
+                <tr>
+                    <td colspan="7">No goals found.</td>
+                </tr>
+
+            <?php endif; ?>
+
+        </tbody>
+    </table>
+
+    </div>
 </div>
 
 </body>
