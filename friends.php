@@ -2,28 +2,51 @@
 require_once 'db.php';
 require_once 'auth.php';
 
-$username = $_SESSION['username'] ?? '';
+//sets search to $_GET['search'] if it exists, otherwise its ''
+$search = $_GET['search'] ?? '';
 
-$stmt = $pdo->prepare("SELECT * FROM friendships WHERE user_id_1 = :username ORDER BY goal_id DESC");
-$stmt->execute([':username' => $username]);
+//can be current user, or also a different user you are viewing if its a friend
+$user_id = $_SESSION['user_id'] ?? 0;
 
+// Handle POST actions (delete / update) before loading goals
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = $_POST['action'] ?? '';
+    $id     = $_POST['id'] ?? '';
+
+    if ($action === 'delete') {
+        // unadding a friend
+    }
+
+    header("Location: goals.php");
+    exit();
+}
+
+// Search Goals
+if (!empty($search)) {
+    $query = "SELECT * FROM goals 
+            WHERE title LIKE :search 
+            AND user_id = :user_id 
+            ORDER BY goal_id DESC";
+    $stmt = $pdo->prepare($query);
+    $stmt->execute([
+        ':search' => '%' . $search . '%',
+        ':user_id' => $user_id
+    ]);
+} else {
+    $query = "SELECT * FROM goals WHERE user_id = :user_id ORDER BY goal_id DESC";
+    $stmt = $pdo->prepare($query);
+    $stmt->execute([':user_id' => $user_id]);
+}
 
 $goals = $stmt->fetchAll();
-
-/* 
-MAKE SURE WE INSERT USERS IN SORTED ORDER TO PREVENT DUPLICATES OF A 1,2 and 2,1 TYPE RELATIONSHIP!!
-
-$stmt = $pdo->prepare("INSERT INTO friendships (user_id_1, user_id_2) VALUES (:a, :b)");
-$stmt->execute([':a' => min($me, $them), ':b' => max($me, $them)]);
-*/
 ?>
-
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Pact Goal Manager</title>
+
+    <title>Pact Friends</title>
 
     <style>
         body {
@@ -32,6 +55,28 @@ $stmt->execute([':a' => min($me, $them), ':b' => max($me, $them)]);
             margin: 0;
             padding: 20px;
             color: #333;
+        }
+
+        .layout {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .layout .main {
+            flex: 1;
+        }
+
+        aside {
+            width: 260px;
+            background: #f1f1f1;
+            padding: 15px;
+        }
+
+        aside form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
         }
 
         .header {
@@ -115,102 +160,110 @@ $stmt->execute([':a' => min($me, $them), ':b' => max($me, $them)]);
 
 <div class="header">
     <h1>Pact</h1>
-    <a href="add_goal.php" class="btn" style="background: white; color: #426B8C;">
-        + Add New Goal
-    </a>
 </div>
 
 <div class="card">
 
-    <h2>Goal Management</h2>
+    <h2>Friends</h2>
 
-    <form method="GET" action="index.php" class="search-bar">
+    <!-- friend search bar -->
+    <form method="GET" action="friends.php" class="search-bar">
 
         <input type="text" name="search"
-            placeholder="Search goals..."
+            placeholder="Search friends..."
             value="<?= htmlspecialchars($search) ?>">
 
         <button type="submit" class="btn">Search</button>
 
         <?php if (!empty($search)): ?>
-            <a href="index.php" class="btn btn-secondary">Clear</a>
+            <a href="friends.php" class="btn btn-secondary">Clear</a>
         <?php endif; ?>
 
     </form>
 
-    <table>
-        <thead>
-            <tr>
-                <th>Goal ID</th>
-                <th>Title</th>
-                <th>Description</th>
-                <th>Category</th>
-                <th>Target</th>
-                <th>Current Progress</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-
-        <tbody>
-
-            <?php if (count($goals) > 0): ?>
-
-                <?php foreach ($goals as $goal): ?>
-
+    <div class="layout">
+        <div class="main">
+        <table>
+            <thead>
                 <tr>
-                    <td><?= htmlspecialchars($goal['username']) ?></td>
+                    <th>Username</th>
+                    <th>Description</th>
+                    <th>Category</th>
+                    <th>Target</th>
+                    <th>Current Progress</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
 
-                    <td><?= htmlspecialchars($goal['title']) ?></td>
+            <tbody>
 
-                    <td><?= htmlspecialchars($goal['description'] ?? '') ?></td>
+                <?php if (count($goals) > 0): ?>
 
-                    <td><?= htmlspecialchars($goal['category'] ?? '') ?></td>
+                    <?php foreach ($goals as $goal): ?>
 
-                    <td><?= htmlspecialchars($goal['metric_target'] ?? '') ?></td>
+                    <tr>
+                        <td><?= htmlspecialchars($goal['title']) ?></td>
 
-                    <td>
-                        <?= htmlspecialchars($goal['metric_current'] ?? '0') ?>
-                        /
-                        <?= htmlspecialchars($goal['metric_target'] ?? '') ?>
-                    </td>
+                        <td><?= htmlspecialchars($goal['description'] ?? '') ?></td>
 
-                    <td>
-                        <!-- Changes use POST forms; Edit is a link since it only views a page -->
-                        <?php if ($goal['metric_current'] !== null): ?>
-                            <form method="POST" action="index.php" style="display:inline">
-                                <input type="hidden" name="action" value="update">
+                        <td><?= htmlspecialchars($goal['category'] ?? '') ?></td>
+
+                        <td><?= htmlspecialchars($goal['metric_target'] ?? '') ?></td>
+
+                        <td>
+                            <?= htmlspecialchars($goal['metric_current'] ? $goal['metric_current'] .  ' / ' : '') ?>
+                            
+                            <?= htmlspecialchars($goal['metric_target'] ?? '') ?>
+                        </td>
+
+                        <td>
+                            <!-- Changes use POST forms; Edit is a link since it only views a page -->
+                            <?php if ($goal['metric_current'] !== null): ?>
+                                <form method="POST" action="goals.php" style="display:inline">
+                                    <input type="hidden" name="action" value="update">
+                                    <input type="hidden" name="id" value="<?= $goal['goal_id'] ?>">
+                                    <button type="submit" class="btn btn-sm btn-secondary">+ Progress</button>
+                                </form>
+                            <?php endif; ?>
+                            
+                            <!-- send to edit page or modal form -->
+                            <a href="edit_goal.php?id=<?= $goal['goal_id'] ?>" class="btn btn-sm">
+                                Edit
+                            </a>
+
+                            <form method="POST" action="goals.php" style="display:inline"
+                                onsubmit="return confirm('Delete this goal?')">
+                                <input type="hidden" name="action" value="delete">
                                 <input type="hidden" name="id" value="<?= $goal['goal_id'] ?>">
-                                <button type="submit" class="btn btn-sm btn-secondary">+ Progress</button>
+                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
                             </form>
-                        <?php endif; ?>
-                        
-                        <!-- send to edit page or modal form -->
-                        <a href="edit_goal.php?id=<?= $goal['goal_id'] ?>" class="btn btn-sm">
-                            Edit
-                        </a>
+                        </td>
+                    </tr>
 
-                        <form method="POST" action="index.php" style="display:inline"
-                            onsubmit="return confirm('Delete this goal?')">
-                            <input type="hidden" name="action" value="delete">
-                            <input type="hidden" name="id" value="<?= $goal['goal_id'] ?>">
-                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
-                        </form>
-                    </td>
-                </tr>
+                    <?php endforeach; ?>
 
-                <?php endforeach; ?>
+                <?php else: ?>
 
-            <?php else: ?>
+                    <tr>
+                        <td colspan="7">No goals found.</td>
+                    </tr>
 
-                <tr>
-                    <td colspan="7">No goals found.</td>
-                </tr>
+                <?php endif; ?>
 
-            <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
 
-        </tbody>
-    </table>
-
+    <!-- right hand side column for adding a friend -->
+    <aside>
+        <h3>Add Friend</h3>
+        <form method="POST" action="friends.php">
+            <input type="hidden" name="action" value="update" />
+            <input type="text" name="username" placeholder="Username" />
+            <button type="submit" class="btn btn-sm btn-secondary">Send Request</button>
+        </form>
+    </aside>
+    </div>
 </div>
 
 </body>
