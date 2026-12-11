@@ -200,8 +200,8 @@ $goals = $stmt->fetchAll();
                     <td><?= htmlspecialchars($goal['metric_target'] ?? '') ?></td>
 
                     <td>
-                        <?= htmlspecialchars($goal['metric_current'] ?? '0') ?>
-                        /
+                        <?= htmlspecialchars($goal['metric_current'] + ' / ' ?? '') ?>
+                        
                         <?= htmlspecialchars($goal['metric_target'] ?? '') ?>
                     </td>
 
