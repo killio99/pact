@@ -172,7 +172,6 @@ $goals = $stmt->fetchAll();
     <table>
         <thead>
             <tr>
-                <th>Goal ID</th>
                 <th>Title</th>
                 <th>Description</th>
                 <th>Category</th>
