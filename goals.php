@@ -189,8 +189,6 @@ $goals = $stmt->fetchAll();
                 <?php foreach ($goals as $goal): ?>
 
                 <tr>
-                    <td><?= htmlspecialchars($goal['goal_id']) ?></td>
-
                     <td><?= htmlspecialchars($goal['title']) ?></td>
 
                     <td><?= htmlspecialchars($goal['description'] ?? '') ?></td>
