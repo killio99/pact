@@ -19,11 +19,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($action === 'update') {
-        //is not null prevents unquantifiable goals from being incremented
-        $stmt = $pdo->prepare("UPDATE goals SET metric_current = metric_current + 1
-                                WHERE goal_id = :id AND user_id = :user_id
-                                AND metric_current IS NOT NULL");
-        $stmt->execute([':id' => $id, ':user_id' => $user_id]);
+        // Increase current progress by 1
+        $stmt = $pdo->prepare("UPDATE goals
+                            SET metric_current = metric_current + 1
+                            WHERE goal_id = :id
+                            AND user_id = :user_id
+                            AND metric_current IS NOT NULL
+                            AND metric_current < metric_target");
+        $stmt->execute([
+            ':id' => $id,
+            ':user_id' => $user_id
+        ]);
+
+        // Check if goal has reached its target
+        $stmt = $pdo->prepare("UPDATE goals
+                            SET completed_date = NOW()
+                            WHERE goal_id = :id
+                            AND user_id = :user_id
+                            AND metric_current >= metric_target
+                            AND metric_target IS NOT NULL
+                            AND completed_date IS NULL");
+        $stmt->execute([
+            ':id' => $id,
+            ':user_id' => $user_id
+         ]);
     }
 
     header("Location: goals.php");
@@ -32,10 +51,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // Search Goals
 if (!empty($search)) {
-    $query = "SELECT * FROM goals 
-            WHERE title LIKE :search 
-            AND user_id = :user_id 
-            ORDER BY goal_id DESC";
+    $query = "SELECT * FROM goals
+              WHERE title LIKE :search
+              AND user_id = :user_id
+              AND completed_date IS NULL
+              ORDER BY goal_id DESC";
+
     $stmt = $pdo->prepare($query);
     $stmt->execute([
         ':search' => '%' . $search . '%',
@@ -44,7 +65,11 @@ if (!empty($search)) {
 } 
 
 else {
-    $query = "SELECT * FROM goals WHERE user_id = :user_id ORDER BY goal_id DESC";
+    $query = "SELECT * FROM goals
+              WHERE user_id = :user_id
+              AND completed_date IS NULL
+              ORDER BY goal_id DESC";
+
     $stmt = $pdo->prepare($query);
     $stmt->execute([':user_id' => $user_id]);
 }
@@ -158,8 +183,6 @@ $completedGoals = $historyStmt->fetchAll();
 
                                 <!-- Dropdown menu for goal actions -->
                                 <td>
-
-
                                     <!-- details/summary opens and closes without JS;
                                          sharing a name means only one menu is open at a time -->
                                     <details class="action-menu" name="goal-menu">
@@ -216,6 +239,7 @@ $completedGoals = $historyStmt->fetchAll();
                     <tr>
                         <th>Title</th>
                         <th>Date Completed</th>
+                        <th> </th>
                     </tr>
                 </thead>
 
@@ -228,6 +252,17 @@ $completedGoals = $historyStmt->fetchAll();
                             <tr>
                                 <td><?= htmlspecialchars($goal['title']) ?></td>
                                 <td><?= htmlspecialchars($goal['completed_date']) ?></td>
+
+                                <td>
+                                    <form method="POST" action="goals.php">
+                                        <input type="hidden" name="action" value="delete">
+                                        <input type="hidden" name="id" value="<?= $goal['goal_id'] ?>">
+
+                                        <button type="submit" class="trash-button" title="Delete goal">
+                                            ×
+                                        </button>
+                                    </form>
+                                </td>
                             </tr>
 
                         <?php endforeach; ?>
