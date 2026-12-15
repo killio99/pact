@@ -81,6 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <title>Edit Goal</title>
+    <link rel="stylesheet" href="styles.css">
     <style>
         body { font-family: sans-serif; background: #F8F9FA; padding: 20px; }
         .card { background: white; padding: 25px; max-width: 500px; margin: 0 auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }

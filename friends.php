@@ -141,120 +141,35 @@ $requests = $stmt->fetchAll();
     <meta charset="UTF-8">
 
     <title>Pact Friends</title>
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #F8F9FA;
-            margin: 0;
-            padding: 20px;
-            color: #333;
-        }
-
-        .layout {
-            display: flex;
-            gap: 20px;
-            align-items: flex-start;
-        }
-
-        .layout .main {
-            flex: 1;
-        }
-
-        aside {
-            width: 260px;
-            background: #f1f1f1;
-            padding: 15px;
-        }
-
-        aside form {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .header {
-            background: #287F81;
-            color: white;
-            padding: 20px 30px;
-            border-radius: 8px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .header h1 {
-            margin: 0;
-            font-size: 24px;
-        }
-
-        .card {
-            background: white;
-            border-radius: 8px;
-            padding: 25px;
-            margin-top: 20px;
-        }
-
-        .btn {
-            background: #287F81;
-            color: white;
-            text-decoration: none;
-            padding: 10px 16px;
-            border-radius: 5px;
-            border: none;
-            cursor: pointer;
-            display: inline-block;
-        }
-
-        .btn-sm {
-            padding: 5px 10px;
-            font-size: 13px;
-        }
-
-        .btn-secondary {
-            background: #6c757d;
-        }
-
-        .btn-danger {
-            background: #dc3545;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 15px;
-        }
-
-        th, td {
-            padding: 12px;
-            text-align: left;
-            border-bottom: 1px solid #ddd;
-        }
-
-        th {
-            background: #f1f1f1;
-        }
-
-        .search-bar {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-
-        input[type="text"] {
-            padding: 9px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            flex-grow: 1;
-        }
-    </style>
+    <link rel="stylesheet" href="styles.css">
 </head>
 
 <body>
 
-<div class="header">
-    <h1>Pact</h1>
-</div>
+ <!-- Main bar for goals, friends, notifications, add goal -->
+    <div class="header">
+        <h1 class="rubik">PACT</h1>
+
+            <nav class="nav-bar">
+
+                <a href="goals.php" class="nav-link">
+                    Goals  
+                </a>
+
+                <a href="friends.php" class="nav-link">
+                    Friends
+                </a>
+
+                <a href="notifications.php" class="nav-icon" title="Notifications">
+                    <img src="img/notification.png" alt="Notifications">
+                </a>
+
+                <a href="add_goal.php" class="btn add-goal-btn">
+                    + Add Goal
+                </a>
+
+            </nav>
+    </div>
 
 <div class="card">
 
