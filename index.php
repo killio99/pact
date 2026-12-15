@@ -24,7 +24,7 @@
             display: flex;
             justify-content: flex-end;
             gap: 50px;
-            padding: 90px 11% 0 0;
+            padding: 40px 11% 0 0;
         }
 
         .navbar a {
@@ -40,7 +40,7 @@
         /* Main title section */
         .main-content {
             text-align: center;
-            margin-top: 235px;
+            margin-top: 200px;
         }
 
         .tagline {
@@ -68,7 +68,7 @@
 <body>
     <nav class="navbar">
         <a href="login.php">LOG IN</a>
-        <a href="signup.php">SIGN UP</a>
+        <a href="register.php">SIGN UP</a>
     </nav>
 
    <main class="main-content">

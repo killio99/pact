@@ -70,36 +70,52 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register</title>
-    <link rel="stylesheet" href="style.css">
+    <style>
+        body { font-family: sans-serif; background: #F8F9FA; padding: 20px; }
+        .card { background: white; padding: 25px; max-width: 500px; margin: 0 auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        h2 { color: #287F81; margin-top: 0; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        .btn { background: #287F81; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; }
+        .error { background: #f8d7da; color: #12494a; padding: 10px; border-radius: 4px; margin-bottom: 15px; }
+    </style> 
 </head>
 <body>
     <form action="register.php" method="post">
         <label for="username">Username:</label>
         <input type="text" id="username" name="username" maxlength="50" required>
         <br>
+        <br>
         <label for="email">Email:</label>
         <input type="email" id="email" name="email" maxlength="255" required>
+        <br>
         <br>
         <label for="first_name">First Name:</label>
         <input type="text" id="first_name" name="first_name" maxlength="50" required>
         <br>
+        <br>
         <label for="last_name">Last Name:</label>
         <input type="text" id="last_name" name="last_name" maxlength="50" required>
+        <br>
         <br>
         <label for="password1">Password:</label>
         <input type="password" id="password1" name="password1" maxlength="255" required>
         <br>
+        <br>
         <label for="password2">Confirm Password:</label>
         <input type="password" id="password2" name="password2" maxlength="255" required>
+        <br>
         <br>
         <?php
             if ($error !== null){
                 echo '<p>' . htmlspecialchars($error) . '</p>';
             }
         ?>
+        <br>
         <button type="submit">Register</button>
     </form>
-
+    <br>
     <a href="login.php">Back to login</a>    
 </body>
 </html>
