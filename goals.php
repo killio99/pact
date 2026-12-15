@@ -75,7 +75,14 @@ $completedGoals = $historyStmt->fetchAll();
 <body>
      <!-- Main bar for goals, friends, notifications, add goal -->
     <div class="header">
-        <h1 class="rubik">PACT</h1>
+
+        <details class="logo-menu">
+        <summary class="rubik">PACT</summary>
+
+            <div class="logo-dropdown">
+                <a href="logout.php">Log Out</a>
+            </div>
+        </details>
 
             <nav class="nav-bar">
 
