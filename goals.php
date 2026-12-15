@@ -86,7 +86,7 @@ $completedGoals = $historyStmt->fetchAll();
         }
 
         .header {
-            background: #426B8C;
+            background: #287F81;
             color: white;
             padding: 20px 30px;
             border-radius: 8px;
@@ -108,7 +108,7 @@ $completedGoals = $historyStmt->fetchAll();
         }
 
         .btn {
-            background: #426B8C;
+            background: #287F81;
             color: white;
             text-decoration: none;
             padding: 10px 16px;
@@ -211,7 +211,7 @@ $completedGoals = $historyStmt->fetchAll();
 
         .add-goal-btn {
             background: white;
-            color: #426B8C;
+            color: #287F81;
             padding: 10px 16px;
             border-radius: 5px;
             text-decoration: none;
@@ -231,7 +231,7 @@ $completedGoals = $historyStmt->fetchAll();
             border: none;
             font-size: 22px;
             cursor: pointer;
-            color: #426B8C;
+            color: #287F81;
             padding: 4px 10px;
         }
 
@@ -323,7 +323,7 @@ $completedGoals = $historyStmt->fetchAll();
                         <th>Title</th>
                         <th>Description</th>
                         <th>Category</th>
-                        <th>Target</th>
+                        <!-- <th>Target</th> -->
                         <th>Current Progress</th>
                         <th> </th>
                     </tr>
@@ -338,7 +338,6 @@ $completedGoals = $historyStmt->fetchAll();
                                 <td><?= htmlspecialchars($goal['title']) ?></td>
                                 <td><?= htmlspecialchars($goal['description'] ?? '') ?></td>
                                 <td><?= htmlspecialchars($goal['category'] ?? '') ?></td>
-                                <td><?= htmlspecialchars($goal['metric_target'] ?? '') ?></td>
                                 <td>
                                     <?= htmlspecialchars($goal['metric_current'] ? $goal['metric_current'] .  ' / ' : '') ?>
                                     <?= htmlspecialchars($goal['metric_target'] ?? '') ?>
