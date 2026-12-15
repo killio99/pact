@@ -153,9 +153,10 @@ $completedGoals = $historyStmt->fetchAll();
                                 <td>
 
 
-                                    <div class="action-menu">
-                                         <button type="button" class="dots-button"
-                                            onclick="toggleMenu(this)">⋮</button>
+                                    <!-- details/summary opens and closes without JS;
+                                         sharing a name means only one menu is open at a time -->
+                                    <details class="action-menu" name="goal-menu">
+                                        <summary class="dots-button">⋮</summary>
 
                                         <div class="dropdown-content">
 
@@ -181,7 +182,7 @@ $completedGoals = $historyStmt->fetchAll();
                                                 <button type="submit" class="btn btn-sm btn-danger">Delete</button>
                                             </form>
                                          </div>
-                                    </div>
+                                    </details>
                                 </td>
                             </tr>
 
@@ -237,32 +238,5 @@ $completedGoals = $historyStmt->fetchAll();
 
         </div>
     </div>
-
-    <!-- Three-Dot menu button -->
-    <script>
-        function toggleMenu(button) {
-            // Get the dropdown menu next to the clicked button
-            let menu = button.nextElementSibling;
-
-            // Close any other open menus
-            document.querySelectorAll('.dropdown-content').forEach(function(item) {
-                if (item !== menu) {
-                    item.classList.remove('show');
-                }
-            });
-
-            // Toggle the selected menu
-            menu.classList.toggle('show');
-        }
-
-        // Close menu when clicking somewhere else
-        document.addEventListener('click', function(event) {
-            if (!event.target.closest('.action-menu')) {
-                document.querySelectorAll('.dropdown-content').forEach(function(menu) {
-                    menu.classList.remove('show');
-                });
-            }
-        });
-    </script>
 </body>
 </html>

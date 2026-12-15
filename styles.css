@@ -170,6 +170,12 @@ input[type="text"] {
     cursor: pointer;
     color: #287F81;
     padding: 4px 10px;
+    list-style: none; /* hides the default ▶ arrow */
+}
+
+/* Safari's version of the arrow */
+.dots-button::-webkit-details-marker {
+    display: none;
 }
 
 .dropdown-content {
@@ -183,7 +189,8 @@ input[type="text"] {
     z-index: 10;
 }
 
-.dropdown-content.show {
+/* [open] is added by the browser when the ⋮ is clicked */
+.action-menu[open] .dropdown-content {
     display: block;
 }
 

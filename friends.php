@@ -164,6 +164,9 @@ $requests = $stmt->fetchAll();
                     <img src="img/notification.png" alt="Notifications">
                 </a>
 
+
+                <!-- Form with a text box and single click, no seperate page like in goals -->
+                 
                 <a href="add_goal.php" class="btn add-goal-btn">
                     + Add Goal
                 </a>
