@@ -6,7 +6,7 @@ requireLogin();
 //sets search to $_GET['search'] if it exists, otherwise its ''
 $search = $_GET['search'] ?? '';
 
-// Logged-in user; the only id used for changes (delete / update)
+// Logged-in user; the only id used for changes (POST actions)
 $user_id = $_SESSION['user_id'] ?? 0;
 
 // Whose goals to show: a friend's id from the URL, or your own
@@ -97,30 +97,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit();
 }
 
-// Search Goals
-if (!empty($search)) {
-    $query = "SELECT * FROM goals
-              WHERE title LIKE :search
-              AND user_id = :user_id
-              AND completed_date IS NULL
-              ORDER BY goal_id DESC";
+// Active goals; an empty search becomes '%%', which matches every title
+$query = "SELECT * FROM goals
+          WHERE title LIKE :search
+          AND user_id = :user_id
+          AND completed_date IS NULL
+          ORDER BY goal_id DESC";
 
-    $stmt = $pdo->prepare($query);
-    $stmt->execute([
-        ':search' => '%' . $search . '%',
-        ':user_id' => $viewing_id
-    ]);
-} 
-
-else {
-    $query = "SELECT * FROM goals
-              WHERE user_id = :user_id
-              AND completed_date IS NULL
-              ORDER BY goal_id DESC";
-
-    $stmt = $pdo->prepare($query);
-    $stmt->execute([':user_id' => $viewing_id]);
-}
+$stmt = $pdo->prepare($query);
+$stmt->execute([
+    ':search' => '%' . $search . '%',
+    ':user_id' => $viewing_id
+]);
 
 $goals = $stmt->fetchAll();
 
@@ -190,10 +178,8 @@ $completedGoals = $historyStmt->fetchAll();
             <!-- Search goals -->
             <form method="GET" action="goals.php" class="search-bar">
 
-                <!-- keeps the search on the friend being viewed -->
-                <?php if (!$is_owner): ?>
-                    <input type="hidden" name="user_id" value="<?= $viewing_id ?>">
-                <?php endif; ?>
+                <!-- keeps the search on whoever is being viewed (you or a friend) -->
+                <input type="hidden" name="user_id" value="<?= $viewing_id ?>">
 
                 <input type="text" name="search"
                     placeholder="Search goals..."
@@ -202,7 +188,7 @@ $completedGoals = $historyStmt->fetchAll();
                 <button type="submit" class="btn">Search</button>
 
                 <?php if (!empty($search)): ?>
-                    <a href="goals.php<?= $is_owner ? '' : '?user_id=' . $viewing_id ?>" class="btn btn-secondary">Clear</a>
+                    <a href="goals.php?user_id=<?= $viewing_id ?>" class="btn btn-secondary">Clear</a>
                 <?php endif; ?>
 
             </form>
@@ -234,24 +220,23 @@ $completedGoals = $historyStmt->fetchAll();
                                 <td><?= htmlspecialchars($goal['description'] ?? '') ?></td>
                                 <td><?= htmlspecialchars($goal['category'] ?? '') ?></td>
                                 <td>
-                                    <?php echo htmlspecialchars($goal['metric_current'] ? $goal['metric_current'] .  ' / ' : '');
-                                    echo htmlspecialchars($goal['metric_target'] ?? '');
+                                    <?= htmlspecialchars($goal['metric_current'] ? $goal['metric_current'] .  ' / ' : '') ?>
+                                    <?= htmlspecialchars($goal['metric_target'] ?? '') ?>
 
-                                    // + Progress only on your own goals
-                                    if ($is_owner && $goal['metric_current'] !== null): ?>
-                                                <form method="POST" action="goals.php" style="display:inline">
-                                                    <input type="hidden" name="id" value="<?= $goal['goal_id'] ?>">
-                                                    <!-- the clicked button sends its own action -->
-                                                    <button type="submit" name="action" value="increment" class="btn btn-sm btn-secondary"> + </button>
-                                                    <button type="submit" name="action" value="decrement" class="btn btn-sm btn-secondary"> - </button>
-                                                </form>
+                                    <!-- Progress controls, only on your own goals -->
+                                    <?php if ($is_owner): ?>
+                                        <form method="POST" action="goals.php" style="display:inline">
+                                            <input type="hidden" name="id" value="<?= $goal['goal_id'] ?>">
 
-                                    <?php elseif ($is_owner): ?>
+                                            <?php if ($goal['metric_current'] !== null): ?>
+                                                <!-- the clicked button sends its own action -->
+                                                <button type="submit" name="action" value="increment" class="btn btn-sm btn-secondary"> + </button>
+                                                <button type="submit" name="action" value="decrement" class="btn btn-sm btn-secondary"> - </button>
+                                            <?php else: ?>
                                                 <!-- No metric: mark done manually -->
-                                                <form method="POST" action="goals.php" style="display:inline">
-                                                    <input type="hidden" name="id" value="<?= $goal['goal_id'] ?>">
-                                                    <button type="submit" name="action" value="complete" class="btn btn-sm">Complete</button>
-                                                </form>
+                                                <button type="submit" name="action" value="complete" class="btn btn-sm">Complete</button>
+                                            <?php endif; ?>
+                                        </form>
                                     <?php endif; ?>
                                 </td>
 
