@@ -91,7 +91,7 @@ $completedGoals = $historyStmt->fetchAll();
                     <img src="img/notification.png" alt="Notifications">
                 </a>
 
-                <a href="add_goal.php" class="btn add-goal-btn">
+                <a href="add_goal.php" class="btn btn-light">
                     + Add Goal
                 </a>
 
@@ -99,7 +99,7 @@ $completedGoals = $historyStmt->fetchAll();
     </div>
 
     <!-- container for goal sections -->
-    <div class="goal-container">
+    <div class="layout">
 
         <div class="card">
 

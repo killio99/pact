@@ -14,6 +14,11 @@ body {
     color: #333;
 }
 
+/* Form controls use the page font instead of the browser's default */
+button, input, select, textarea {
+    font: inherit;
+}
+
 /* Header and Nav */
 .header {
     background: #287F81;
@@ -37,17 +42,22 @@ body {
     margin-top: 20px;
 }
 
-.goal-container {
+/* Side-by-side columns (goals: two cards, friends: list + aside) */
+.layout {
     display: flex;
     gap: 20px;
     align-items: flex-start;
 }
 
-.goal-container .card:first-child {
+.layout > .card:first-child {
     flex: 2;
 }
 
-.goal-container .card:last-child {
+.layout > .card:last-child {
+    flex: 1;
+}
+
+.layout .main {
     flex: 1;
 }
 
@@ -85,6 +95,18 @@ body {
 
 .nav-icon:hover {
     opacity: 0.7;
+}
+
+/* Add Friend form in the header */
+.friendRequest {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.friendRequest input[type="text"] {
+    border: none;
+    width: 160px;
 }
 
 /* Tables */
@@ -131,15 +153,13 @@ th {
     background: #dc3545;
 }
 
-.add-goal-btn {
+/* White button for the teal header (Add Goal, Add Friend) */
+.btn-light {
     background: white;
     color: #287F81;
-    padding: 10px 16px;
-    border-radius: 5px;
-    text-decoration: none;
 }
 
-.add-goal-btn:hover {
+.btn-light:hover {
     background: #e9eef2;
 }
 
@@ -155,6 +175,47 @@ input[type="text"] {
     border: 1px solid #ccc;
     border-radius: 4px;
     flex-grow: 1;
+}
+
+/* Add / Edit Goal forms: a narrow centered card */
+.form-card {
+    max-width: 500px;
+    margin: 0 auto;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.form-card h2 {
+    color: #287F81;
+    margin-top: 0;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+/* Comes after input[type="text"] so these win for form fields */
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 8px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.error {
+    background: #f8d7da;
+    color: #12494a;
+    padding: 10px;
+    border-radius: 4px;
+    margin-bottom: 15px;
 }
 
 /* Action menu */
@@ -211,16 +272,6 @@ input[type="text"] {
 .dropdown-content a:hover,
 .dropdown-content button:hover {
     background: #f1f1f1;
-}
-
-.layout {
-    display: flex;
-    gap: 20px;
-    align-items: flex-start;
-}
-
-.layout .main {
-    flex: 1;
 }
 
 aside {

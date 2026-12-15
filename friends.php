@@ -166,10 +166,13 @@ $requests = $stmt->fetchAll();
 
 
                 <!-- Form with a text box and single click, no seperate page like in goals -->
-                 
-                <a href="add_goal.php" class="btn add-goal-btn">
-                    + Add Goal
-                </a>
+                <form method="POST" action="friends.php" class="friendRequest">
+                    <input type="hidden" name="action" value="sendFR" />
+                    <input type="text" name="username"
+                        placeholder="Enter Username..."
+                        required/>
+                    <button type="submit" class="btn btn-light"> + Add Friend </button>
+                </form>
 
             </nav>
     </div>
