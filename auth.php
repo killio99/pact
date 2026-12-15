@@ -3,7 +3,8 @@ require_once 'db.php';
 // Shared session handling. Every page that uses sessions requires this file.
 session_start();
 
-const SESSION_TIMEOUT = 60;
+//log out after 30 min
+const SESSION_TIMEOUT = 1800;
 
 // log out after SESSION_TIMEOUT seconds of inactivity
 //runs on every page load that includes auth.php, so "activity" just means a page load from that user.

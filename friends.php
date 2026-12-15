@@ -180,7 +180,7 @@ $sent_requests = $stmt->fetchAll();
 
 <body>
 
- <!-- Main bar for goals, friends, notifications, add goal -->
+ <!-- Main bar for goals, friends, add goal -->
     <div class="header">
         <details class="logo-menu">
         <summary class="rubik">PACT</summary>
@@ -198,10 +198,6 @@ $sent_requests = $stmt->fetchAll();
 
                 <a href="friends.php" class="nav-link">
                     Friends
-                </a>
-
-                <a href="notifications.php" class="nav-icon" title="Notifications">
-                    <img src="img/notification.png" alt="Notifications">
                 </a>
 
 

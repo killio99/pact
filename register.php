@@ -4,7 +4,7 @@
     $error = null;
     if ($_SERVER['REQUEST_METHOD'] === 'POST'){
 
-        $username = $_POST['username'] ?? '';
+        $username = trim($_POST['username'] ?? ''); // no leading/trailing spaces
         $email = $_POST['email'] ?? '';
         $first_name = $_POST['first_name'] ?? '';
         $last_name = $_POST['last_name'] ?? '';

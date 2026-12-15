@@ -4,6 +4,7 @@
 
     if (!empty($_SESSION['username'])){
         header('Location: goals.php'); //send to home/goals page
+        exit();
     }
 
     $error = null;
@@ -30,7 +31,11 @@
             if ($valid) {
                 // should we add a last_login_date_time to users?
 
-                $_SESSION['username'] = $username;
+                // New session id on login, so an id someone saw before login is useless
+                session_regenerate_id(true);
+
+                // Use the database spelling, not what was typed
+                $_SESSION['username'] = $user['username'];
                 $_SESSION['user_id'] = $user['user_id'];
                 $_SESSION['last_activity'] = time(); // Store the current timestamp for session timeout tracking
                 header('Location: goals.php');

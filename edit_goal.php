@@ -70,6 +70,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ':user_id' => $user_id
         ]);
 
+        // Edited up to (or past) the target? Mark it complete, same as + does in goals.php
+        $complete_stmt = $pdo->prepare("UPDATE goals
+            SET completed_date = NOW()
+            WHERE goal_id = :id
+            AND user_id = :user_id
+            AND metric_current >= metric_target
+            AND metric_target IS NOT NULL
+            AND completed_date IS NULL");
+        $complete_stmt->execute([':id' => $id, ':user_id' => $user_id]);
+
         // Send user back to goals page
         header("Location: goals.php");
         exit();

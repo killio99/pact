@@ -78,25 +78,6 @@ button, input, select, textarea {
     text-decoration: underline;
 }
 
-.nav-icon {
-    color: white;
-    text-decoration: none;
-    font-size: 23px;
-    display: flex;
-    align-items: center;
-}
-
-.nav-icon img {
-    width: 30px;
-    height: 30px;
-    object-fit: contain;
-    display: block;
-}
-
-.nav-icon:hover {
-    opacity: 0.7;
-}
-
 /* Add Friend form in the header */
 /* Stacks the search row and the error message */
 .friendRequest {
@@ -360,4 +341,16 @@ aside form {
 .title-image {
     width: 200px;
     height: auto;
+}
+.quote {
+    text-align: center;
+    font-style: italic;
+    color: #287F81;
+    margin: 20px 0 0;
+}
+
+.quote span {
+    display: block;
+    font-size: 14px;
+    color: #666;
 }

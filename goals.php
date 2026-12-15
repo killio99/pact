@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             WHERE goal_id = :id
                             AND user_id = :user_id
                             AND metric_current IS NOT NULL
-                            AND metric_current < metric_target");
+                            AND (metric_current < metric_target OR metric_target IS NULL)");
         $stmt->execute([
             ':id' => $id,
             ':user_id' => $user_id
@@ -122,6 +122,34 @@ $historyStmt = $pdo->prepare($historyQuery);
 $historyStmt->execute([':user_id' => $viewing_id]);
 
 $completedGoals = $historyStmt->fetchAll();
+
+
+
+
+// Only fetch once per login; reloads reuse the saved quote
+if (empty($_SESSION['quote'])) {
+    // randomquotes gives a new quote each call (/v2/quotes always returns the same one)
+    $ch = curl_init('https://api.api-ninjas.com/v2/randomquotes?categories=inspirational');
+    curl_setopt_array($ch, [
+        CURLOPT_HTTPHEADER     => ['X-Api-Key: ' . ($env['QUOTES_API_KEY'] ?? '')],
+        CURLOPT_RETURNTRANSFER => true,   // return the JSON instead of printing it
+        CURLOPT_TIMEOUT        => 3,      // don't hang the page if the API is slow
+    ]);
+    $response = curl_exec($ch);
+    curl_close($ch);
+
+    // The API returns an array of quotes; take the first
+    $data = json_decode($response ?: '', true);
+    if (!empty($data[0]['quote'])) {
+        $_SESSION['quote'] = $data[0];
+    } else {
+        // No response: pick a random quote from the backup list
+        $backup_quotes = require 'backup_quotes.php';
+        $_SESSION['quote'] = $backup_quotes[array_rand($backup_quotes)];
+    }
+}
+
+$quote = $_SESSION['quote'];
 ?>
 
 <!DOCTYPE html>
@@ -134,7 +162,7 @@ $completedGoals = $historyStmt->fetchAll();
 </head>
 
 <body>
-     <!-- Main bar for goals, friends, notifications, add goal -->
+     <!-- Main bar for goals, friends, add goal -->
     <div class="header">
 
         <details class="logo-menu">
@@ -155,10 +183,6 @@ $completedGoals = $historyStmt->fetchAll();
                     Friends
                 </a>
 
-                <a href="notifications.php" class="nav-icon" title="Notifications">
-                    <img src="img/notification.png" alt="Notifications">
-                </a>
-
                 <?php if ($is_owner): ?>
                     <a href="add_goal.php" class="btn btn-light">
                         + Add Goal
@@ -167,6 +191,14 @@ $completedGoals = $historyStmt->fetchAll();
 
             </nav>
     </div>
+
+    <!-- Quote sits above the layout so it isn't a flex column -->
+    <?php if ($quote): ?>
+        <p class="quote">
+            "<?= htmlspecialchars($quote['quote']) ?>"
+            <span>— <?= htmlspecialchars($quote['author']) ?></span>
+        </p>
+    <?php endif; ?>
 
     <!-- container for goal sections -->
     <div class="layout">
