@@ -71,12 +71,13 @@ $completedGoals = $historyStmt->fetchAll();
 
     <style>
         .rubik {
-        font-family: "Rubik", sans-serif;
-        font-optical-sizing: auto;
-        font-weight: 900;
-        font-style: normal;
+            font-family: "Rubik", sans-serif;
+            font-optical-sizing: auto;
+            font-weight: 900;
+            font-style: normal;
         }
 
+        /* General styling */
         body {
             font-family: Arial, sans-serif;
             background: #F8F9FA;
@@ -85,6 +86,7 @@ $completedGoals = $historyStmt->fetchAll();
             color: #333;
         }
 
+        /* Header and Nav */
         .header {
             background: #287F81;
             color: white;
@@ -107,64 +109,12 @@ $completedGoals = $historyStmt->fetchAll();
             margin-top: 20px;
         }
 
-        .btn {
-            background: #287F81;
-            color: white;
-            text-decoration: none;
-            padding: 10px 16px;
-            border-radius: 5px;
-            border: none;
-            cursor: pointer;
-            display: inline-block;
-        }
-
-        .btn-sm {
-            padding: 5px 10px;
-            font-size: 13px;
-        }
-
-        .btn-secondary {
-            background: #6c757d;
-        }
-
-        .btn-danger {
-            background: #dc3545;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 15px;
-        }
-
-        th, td {
-            padding: 12px;
-            text-align: left;
-            border-bottom: 1px solid #ddd;
-        }
-
-        th {
-            background: #f1f1f1;
-        }
-
-        .search-bar {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-
-        input[type="text"] {
-            padding: 9px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            flex-grow: 1;
-        }
-
         .goal-container {
             display: flex;
             gap: 20px;
             align-items: flex-start;
         }
+
         .goal-container .card:first-child {
             flex: 2;
         }
@@ -209,6 +159,49 @@ $completedGoals = $historyStmt->fetchAll();
             opacity: 0.7;
         }
 
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #f1f1f1;
+        }
+
+        /* Buttons*/
+        .btn {
+            background: #287F81;
+            color: white;
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            display: inline-block;
+        }
+
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 13px;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
         .add-goal-btn {
             background: white;
             color: #287F81;
@@ -221,6 +214,21 @@ $completedGoals = $historyStmt->fetchAll();
             background: #e9eef2;
         }
 
+        /* Search bar */
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"] {
+            padding: 9px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            flex-grow: 1;
+        }
+
+        /* Action menu */
          .action-menu {
             position: relative;
             display: inline-block;
@@ -272,8 +280,8 @@ $completedGoals = $historyStmt->fetchAll();
 </head>
 
 <body>
+     <!-- Main bar for goals, friends, notifications, add goal -->
     <div class="header">
-        <!-- Bar for Goals, Friends, Notifications, Add Goal -->
         <h1 class="rubik">PACT</h1>
 
             <nav class="nav-bar">
@@ -297,11 +305,14 @@ $completedGoals = $historyStmt->fetchAll();
             </nav>
     </div>
 
+    <!-- container for goal sections -->
     <div class="goal-container">
+
         <div class="card">
 
             <h2>Goal Management</h2>
 
+            <!-- Search goals -->
             <form method="GET" action="goals.php" class="search-bar">
 
                 <input type="text" name="search"
@@ -316,7 +327,7 @@ $completedGoals = $historyStmt->fetchAll();
 
             </form>
 
-            <!-- Table displaying active goals -->
+            <!-- Table displaying goal information -->
             <table>
                 <thead>
                     <tr>
@@ -330,9 +341,11 @@ $completedGoals = $historyStmt->fetchAll();
                 </thead>
 
                 <tbody>
-
+                    
+                    <!-- Check if there's goals-->
                     <?php if (count($goals) > 0): ?>
-
+                        
+                        <!-- Display goal as a table -->
                         <?php foreach ($goals as $goal): ?>
                             <tr>
                                 <td><?= htmlspecialchars($goal['title']) ?></td>
@@ -343,7 +356,10 @@ $completedGoals = $historyStmt->fetchAll();
                                     <?= htmlspecialchars($goal['metric_target'] ?? '') ?>
                                 </td>
 
+                                <!-- Dropdown menu for goal actions -->
                                 <td>
+
+
                                     <div class="action-menu">
                                          <button type="button" class="dots-button"
                                             onclick="toggleMenu(this)">⋮</button>
@@ -364,6 +380,7 @@ $completedGoals = $historyStmt->fetchAll();
                                                 Edit
                                             </a>
 
+                                            <!-- Delete selected goal -->
                                             <form method="POST" action="goals.php" style="display:inline"
                                                 onsubmit="return confirm('Delete this goal?')">
                                                 <input type="hidden" name="action" value="delete">
@@ -409,7 +426,6 @@ $completedGoals = $historyStmt->fetchAll();
 
                             <tr>
                                 <td><?= htmlspecialchars($goal['title']) ?></td>
-
                                 <td><?= htmlspecialchars($goal['completed_date']) ?></td>
                             </tr>
 
@@ -429,7 +445,7 @@ $completedGoals = $historyStmt->fetchAll();
         </div>
     </div>
 
-    <!-- 3 Dot Menu Button -->
+    <!-- Three-Dot menu button -->
     <script>
         function toggleMenu(button) {
             // Get the dropdown menu next to the clicked button
