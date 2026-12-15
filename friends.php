@@ -5,14 +5,19 @@ require_once 'auth.php';
 //sets search to $_GET['search'] if it exists, otherwise its ''
 $search = $_GET['search'] ?? '';
 
+$friend_error = '';
+
 //can be current user
 $user_id = $_SESSION['user_id'] ?? 0;
 
 // Handle POST actions (delete / update) before loading friends
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
-    $id     = $_POST['id'] ?? '';
 
+    //id is the id of your friend selected
+    $id = $_POST['id'] ?? '';
+
+    //for delete, acceptFR, and rejectFR we have IDs from the row, for sendFR we query them here
     if ($action === 'delete') {
         // $id is the other user's id; they can be in either column
         $stmt = $pdo->prepare("DELETE FROM friendships
@@ -26,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // $id is the request_id; both queries must succeed, or neither is saved. beginTransaction does this
         $pdo->beginTransaction();
 
-        // Accepting invites
+        // Accepting invite with the id passed in
         // Only the receiver can accept, and only while it's pending
         $stmt = $pdo->prepare("UPDATE friend_requests SET status = 'accepted'
             WHERE request_id = :id AND receiver_id = :user_id AND status = 'pending'");
@@ -34,64 +39,63 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 
         // makes the row in the friendship table
-        // === 1 check makes sure it worked before doing this
+        // === 1 check makes sure friend_requst status update worked before doing this
         if ($stmt->rowCount() === 1) {
             // Smaller id always goes first, so a pair can't be saved in both orders
-            $stmt = $pdo->prepare("INSERT IGNORE INTO friendships (user_id_1, user_id_2)
-                SELECT LEAST(sender_id, receiver_id), GREATEST(sender_id, receiver_id)
-                FROM friend_requests WHERE request_id = :id");
-            $stmt->execute([':id' => $id]);
+            $stmt = $pdo->prepare("INSERT INTO friendships (user_id_1, user_id_2) VALUES(LEAST(:sender_id, :receiver_id), GREATEST(:sender_id, :receiver_id))");
+            $stmt->execute([':sender_id' => $friend_id, ':receiver_id' => $user_id]);
         }
 
-        $pdo->commit(); // 
+        $pdo->commit();
     } else if ($action === 'rejectFR'){
 
         $stmt = $pdo->prepare("UPDATE friend_requests SET status = 'rejected'
             WHERE request_id = :id AND receiver_id = :user_id AND status = 'pending'");
         $stmt->execute([':id' => $id, ':user_id' => $user_id]);
 
-    } else if ($action === 'sendFR' && $user_id){
+    } else if ($action === 'sendFR'){
         // cleans user input of spaces
-        $username = trim($_POST['username'] ?? '');
-
-        // Get the receiver's id (false if the username doesn't exist)
+        $username = strtolower(trim($_POST['username'] ?? ''));
+        
+        // see if that user exists, and grab their id
         $stmt = $pdo->prepare("SELECT user_id FROM users WHERE username = :username");
         $stmt->execute([':username' => $username]);
         $friend_id = $stmt->fetchColumn();
 
-        // TODO: Review this!!!!!!!!!!!1
 
-        // REVIRE
-        // Stops users from adding themselves; strcasecmp ignores capitalization (0 = same name)
-        if ($friend_id && strcasecmp($username, $_SESSION['username']) !== 0) {
-            $ids = [':user_id' => $user_id, ':friend_id' => $friend_id];
-
+        if ($friend_id === $user_id){
+            $friend_error = 'You cannot friend yourself!';
+        } else if (!$friend_id){
+            $friend_error = 'No account found with that username';
+        } else{
             // Already friends?
             $stmt = $pdo->prepare("SELECT COUNT(*) FROM friendships
                 WHERE (user_id_1 = :user_id AND user_id_2 = :friend_id)
                 OR (user_id_2 = :user_id AND user_id_1 = :friend_id)");
-            $stmt->execute($ids);
+            $stmt->execute([':user_id' => $user_id, ':friend_id' => $friend_id]);
             $is_friend = $stmt->fetchColumn() > 0;
 
-            // Already a pending request, in either direction?
-            $stmt = $pdo->prepare("SELECT COUNT(*) FROM friend_requests
-                WHERE status = 'pending'
-                AND ((sender_id = :user_id AND receiver_id = :friend_id)
-                OR (receiver_id = :user_id AND sender_id = :friend_id))");
-            $stmt->execute($ids);
-            $is_pending = $stmt->fetchColumn() > 0;
+            if ($is_friend){
+                $friend_error = 'Already friends with this user';
+            } else {
+                // Already a pending request, in either direction?
+                $stmt = $pdo->prepare("SELECT COUNT(*) FROM friend_requests
+                    WHERE status = 'pending'
+                    AND ((sender_id = :user_id AND receiver_id = :friend_id)
+                    OR (receiver_id = :user_id AND sender_id = :friend_id))");
+                $stmt->execute([':user_id' => $user_id, ':friend_id' => $friend_id]);
+                $is_pending = $stmt->fetchColumn() > 0;
 
-            if (!$is_friend && !$is_pending) {
-                $stmt = $pdo->prepare("INSERT INTO friend_requests (sender_id, receiver_id)
-                    VALUES (:user_id, :friend_id)");
-                $stmt->execute($ids);
-            }
+                if ($is_pending){
+                    $friend_error = 'Request already sent';
+                } else {
+                    $stmt = $pdo->prepare("INSERT INTO friend_requests (sender_id, receiver_id) VALUES (:user_id, :friend_id)");
+                    $stmt->execute([':user_id' => $user_id, ':friend_id' => $friend_id]);
+                }
+            }   
         }
     }
-
-    header("Location: friends.php");
-    exit();
-}
+} 
 
 // Search Friends for user
 if (!empty($search)) {
