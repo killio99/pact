@@ -41,13 +41,26 @@ if (!empty($search)) {
         ':search' => '%' . $search . '%',
         ':user_id' => $user_id
     ]);
-} else {
+} 
+
+else {
     $query = "SELECT * FROM goals WHERE user_id = :user_id ORDER BY goal_id DESC";
     $stmt = $pdo->prepare($query);
     $stmt->execute([':user_id' => $user_id]);
 }
 
 $goals = $stmt->fetchAll();
+
+// Get completed goals for Goal History
+$historyQuery = "SELECT * FROM goals
+                 WHERE user_id = :user_id
+                 AND completed_date IS NOT NULL
+                 ORDER BY completed_date DESC";
+
+$historyStmt = $pdo->prepare($historyQuery);
+$historyStmt->execute([':user_id' => $user_id]);
+
+$completedGoals = $historyStmt->fetchAll();
 ?>
 
 <!DOCTYPE html>
@@ -57,6 +70,14 @@ $goals = $stmt->fetchAll();
     <title>Pact Goal Manager</title>
 
     <style>
+        .rubik {
+            font-family: "Rubik", sans-serif;
+            font-optical-sizing: auto;
+            font-weight: 900;
+            font-style: normal;
+        }
+
+        /* General styling */
         body {
             font-family: Arial, sans-serif;
             background: #F8F9FA;
@@ -65,8 +86,9 @@ $goals = $stmt->fetchAll();
             color: #333;
         }
 
+        /* Header and Nav */
         .header {
-            background: #426B8C;
+            background: #287F81;
             color: white;
             padding: 20px 30px;
             border-radius: 8px;
@@ -87,30 +109,57 @@ $goals = $stmt->fetchAll();
             margin-top: 20px;
         }
 
-        .btn {
-            background: #426B8C;
+        .goal-container {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .goal-container .card:first-child {
+            flex: 2;
+        }
+
+        .goal-container .card:last-child {
+            flex: 1;
+        }
+
+        .nav-bar {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .nav-link {
             color: white;
             text-decoration: none;
-            padding: 10px 16px;
-            border-radius: 5px;
-            border: none;
-            cursor: pointer;
-            display: inline-block;
+            font-size: 15px;
+            font-weight: bold;
         }
 
-        .btn-sm {
-            padding: 5px 10px;
-            font-size: 13px;
+        .nav-link:hover {
+            text-decoration: underline;
         }
 
-        .btn-secondary {
-            background: #6c757d;
+        .nav-icon {
+            color: white;
+            text-decoration: none;
+            font-size: 23px;
+            display: flex;
+            align-items: center;
         }
 
-        .btn-danger {
-            background: #dc3545;
+        .nav-icon img {
+            width: 30px;
+            height: 30px;
+            object-fit: contain;
+            display: block;
         }
 
+        .nav-icon:hover {
+            opacity: 0.7;
+        }
+
+        /* Tables */
         table {
             width: 100%;
             border-collapse: collapse;
@@ -127,6 +176,45 @@ $goals = $stmt->fetchAll();
             background: #f1f1f1;
         }
 
+        /* Buttons*/
+        .btn {
+            background: #287F81;
+            color: white;
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            display: inline-block;
+        }
+
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 13px;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .add-goal-btn {
+            background: white;
+            color: #287F81;
+            padding: 10px 16px;
+            border-radius: 5px;
+            text-decoration: none;
+        }
+
+        .add-goal-btn:hover {
+            background: #e9eef2;
+        }
+
+        /* Search bar */
         .search-bar {
             display: flex;
             gap: 10px;
@@ -139,107 +227,249 @@ $goals = $stmt->fetchAll();
             border-radius: 4px;
             flex-grow: 1;
         }
+
+        /* Action menu */
+         .action-menu {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dots-button {
+            background: none;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+            color: #287F81;
+            padding: 4px 10px;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background: white;
+            min-width: 140px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            border-radius: 6px;
+            z-index: 10;
+        }
+
+        .dropdown-content.show {
+            display: block;
+        }
+
+        .dropdown-content a,
+        .dropdown-content button {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            text-align: left;
+            border: none;
+            background: white;
+            color: #333;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .dropdown-content a:hover,
+        .dropdown-content button:hover {
+            background: #f1f1f1;
+        }
     </style>
 </head>
 
 <body>
+     <!-- Main bar for goals, friends, notifications, add goal -->
+    <div class="header">
+        <h1 class="rubik">PACT</h1>
 
-<div class="header">
-    <h1>Pact</h1>
-    <a href="add_goal.php" class="btn" style="background: white; color: #426B8C;">
-        + Add New Goal
-    </a>
-</div>
+            <nav class="nav-bar">
 
-<div class="card">
+                <a href="goals.php" class="nav-link">
+                    Goals  
+                </a>
 
-    <h2>Goal Management</h2>
+                <a href="friends.php" class="nav-link">
+                    Friends
+                </a>
 
-    <form method="GET" action="goals.php" class="search-bar">
+                <a href="notifications.php" class="nav-icon" title="Notifications">
+                    <img src="img/notification.png" alt="Notifications">
+                </a>
 
-        <input type="text" name="search"
-            placeholder="Search goals..."
-            value="<?= htmlspecialchars($search) ?>">
+                <a href="add_goal.php" class="btn add-goal-btn">
+                    + Add Goal
+                </a>
 
-        <button type="submit" class="btn">Search</button>
+            </nav>
+    </div>
 
-        <?php if (!empty($search)): ?>
-            <a href="goals.php" class="btn btn-secondary">Clear</a>
-        <?php endif; ?>
+    <!-- container for goal sections -->
+    <div class="goal-container">
 
-    </form>
+        <div class="card">
 
-    <table>
-        <thead>
-            <tr>
-                <th>Title</th>
-                <th>Description</th>
-                <th>Category</th>
-                <th>Target</th>
-                <th>Current Progress</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
+            <h2>Goal Management</h2>
 
-        <tbody>
+            <!-- Search goals -->
+            <form method="GET" action="goals.php" class="search-bar">
 
-            <?php if (count($goals) > 0): ?>
+                <input type="text" name="search"
+                    placeholder="Search goals..."
+                    value="<?= htmlspecialchars($search) ?>">
 
-                <?php foreach ($goals as $goal): ?>
+                <button type="submit" class="btn">Search</button>
 
-                <tr>
-                    <td><?= htmlspecialchars($goal['title']) ?></td>
+                <?php if (!empty($search)): ?>
+                    <a href="goals.php" class="btn btn-secondary">Clear</a>
+                <?php endif; ?>
 
-                    <td><?= htmlspecialchars($goal['description'] ?? '') ?></td>
+            </form>
 
-                    <td><?= htmlspecialchars($goal['category'] ?? '') ?></td>
+            <!-- Table displaying goal information -->
+            <table>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Description</th>
+                        <th>Category</th>
+                        <!-- <th>Target</th> -->
+                        <th>Current Progress</th>
+                        <th> </th>
+                    </tr>
+                </thead>
 
-                    <td><?= htmlspecialchars($goal['metric_target'] ?? '') ?></td>
-
-                    <td>
-                        <?= htmlspecialchars($goal['metric_current'] ? $goal['metric_current'] .  ' / ' : '') ?>
+                <tbody>
+                    
+                    <!-- Check if there's goals-->
+                    <?php if (count($goals) > 0): ?>
                         
-                        <?= htmlspecialchars($goal['metric_target'] ?? '') ?>
-                    </td>
+                        <!-- Display goal as a table -->
+                        <?php foreach ($goals as $goal): ?>
+                            <tr>
+                                <td><?= htmlspecialchars($goal['title']) ?></td>
+                                <td><?= htmlspecialchars($goal['description'] ?? '') ?></td>
+                                <td><?= htmlspecialchars($goal['category'] ?? '') ?></td>
+                                <td>
+                                    <?= htmlspecialchars($goal['metric_current'] ? $goal['metric_current'] .  ' / ' : '') ?>
+                                    <?= htmlspecialchars($goal['metric_target'] ?? '') ?>
+                                </td>
 
-                    <td>
-                        <!-- Changes use POST forms; Edit is a link since it only views a page -->
-                        <?php if ($goal['metric_current'] !== null): ?>
-                            <form method="POST" action="goals.php" style="display:inline">
-                                <input type="hidden" name="action" value="update">
-                                <input type="hidden" name="id" value="<?= $goal['goal_id'] ?>">
-                                <button type="submit" class="btn btn-sm btn-secondary">+ Progress</button>
-                            </form>
-                        <?php endif; ?>
-                        
-                        <!-- send to edit page or modal form -->
-                        <a href="edit_goal.php?id=<?= $goal['goal_id'] ?>" class="btn btn-sm">
-                            Edit
-                        </a>
+                                <!-- Dropdown menu for goal actions -->
+                                <td>
 
-                        <form method="POST" action="goals.php" style="display:inline"
-                            onsubmit="return confirm('Delete this goal?')">
-                            <input type="hidden" name="action" value="delete">
-                            <input type="hidden" name="id" value="<?= $goal['goal_id'] ?>">
-                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
-                        </form>
-                    </td>
-                </tr>
 
-                <?php endforeach; ?>
+                                    <div class="action-menu">
+                                         <button type="button" class="dots-button"
+                                            onclick="toggleMenu(this)">⋮</button>
 
-            <?php else: ?>
+                                        <div class="dropdown-content">
 
-                <tr>
-                    <td colspan="7">No goals found.</td>
-                </tr>
+                                            <!-- Changes use POST forms; Edit is a link since it only views a page -->
+                                            <?php if ($goal['metric_current'] !== null): ?>
+                                                <form method="POST" action="goals.php" style="display:inline">
+                                                    <input type="hidden" name="action" value="update">
+                                                    <input type="hidden" name="id" value="<?= $goal['goal_id'] ?>">
+                                                    <button type="submit" class="btn btn-sm btn-secondary">+ Progress</button>
+                                                </form>
+                                            <?php endif; ?>
+                                    
+                                            <!-- send to edit page or modal form -->
+                                            <a href="edit_goal.php?id=<?= $goal['goal_id'] ?>" class="btn btn-sm">
+                                                Edit
+                                            </a>
 
-            <?php endif; ?>
+                                            <!-- Delete selected goal -->
+                                            <form method="POST" action="goals.php" style="display:inline"
+                                                onsubmit="return confirm('Delete this goal?')">
+                                                <input type="hidden" name="action" value="delete">
+                                                <input type="hidden" name="id" value="<?= $goal['goal_id'] ?>">
+                                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                            </form>
+                                         </div>
+                                    </div>
+                                </td>
+                            </tr>
 
-        </tbody>
-    </table>
+                        <?php endforeach; ?>
 
-</div>
+                    <?php else: ?>
+                        <tr>
+                            <td colspan="7">No goals found.</td>
+                        </tr>
+                    <?php endif; ?>
 
+                </tbody>
+            </table>
+        </div>
+        
+
+
+        <div class="card">
+
+            <h2>Goal History</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Date Completed</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <?php if (count($completedGoals) > 0): ?>
+
+                        <?php foreach ($completedGoals as $goal): ?>
+
+                            <tr>
+                                <td><?= htmlspecialchars($goal['title']) ?></td>
+                                <td><?= htmlspecialchars($goal['completed_date']) ?></td>
+                            </tr>
+
+                        <?php endforeach; ?>
+
+                    <?php else: ?>
+
+                        <tr>
+                            <td colspan="2">No completed goals yet.</td>
+                        </tr>
+
+                    <?php endif; ?>
+
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+    <!-- Three-Dot menu button -->
+    <script>
+        function toggleMenu(button) {
+            // Get the dropdown menu next to the clicked button
+            let menu = button.nextElementSibling;
+
+            // Close any other open menus
+            document.querySelectorAll('.dropdown-content').forEach(function(item) {
+                if (item !== menu) {
+                    item.classList.remove('show');
+                }
+            });
+
+            // Toggle the selected menu
+            menu.classList.toggle('show');
+        }
+
+        // Close menu when clicking somewhere else
+        document.addEventListener('click', function(event) {
+            if (!event.target.closest('.action-menu')) {
+                document.querySelectorAll('.dropdown-content').forEach(function(menu) {
+                    menu.classList.remove('show');
+                });
+            }
+        });
+    </script>
 </body>
 </html>

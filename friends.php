@@ -174,7 +174,7 @@ $requests = $stmt->fetchAll();
         }
 
         .header {
-            background: #426B8C;
+            background: #287F81;
             color: white;
             padding: 20px 30px;
             border-radius: 8px;
@@ -196,7 +196,7 @@ $requests = $stmt->fetchAll();
         }
 
         .btn {
-            background: #426B8C;
+            background: #287F81;
             color: white;
             text-decoration: none;
             padding: 10px 16px;
