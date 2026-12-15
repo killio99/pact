@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->execute([':id' => $id, ':user_id' => $user_id]);
     }
 
-    if ($action === 'update') {
+    if ($action === 'increment') {
         // Increase current progress by 1
         $stmt = $pdo->prepare("UPDATE goals
                             SET metric_current = metric_current + 1
@@ -64,6 +64,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ':id' => $id,
             ':user_id' => $user_id
          ]);
+    }
+
+    if ($action === 'decrement') {
+        // Decrease current progress by 1, never below 0
+        $stmt = $pdo->prepare("UPDATE goals
+                            SET metric_current = metric_current - 1
+                            WHERE goal_id = :id
+                            AND user_id = :user_id
+                            AND metric_current > 0");
+        $stmt->execute([
+            ':id' => $id,
+            ':user_id' => $user_id
+        ]);
+    }
+
+    if ($action === 'complete') {
+        // Goals without a metric are finished by hand; moves it to Goal History
+        $stmt = $pdo->prepare("UPDATE goals
+                            SET completed_date = NOW()
+                            WHERE goal_id = :id
+                            AND user_id = :user_id
+                            AND metric_current IS NULL
+                            AND completed_date IS NULL");
+        $stmt->execute([
+            ':id' => $id,
+            ':user_id' => $user_id
+        ]);
     }
 
     header("Location: goals.php");
@@ -207,8 +234,25 @@ $completedGoals = $historyStmt->fetchAll();
                                 <td><?= htmlspecialchars($goal['description'] ?? '') ?></td>
                                 <td><?= htmlspecialchars($goal['category'] ?? '') ?></td>
                                 <td>
-                                    <?= htmlspecialchars($goal['metric_current'] ? $goal['metric_current'] .  ' / ' : '') ?>
-                                    <?= htmlspecialchars($goal['metric_target'] ?? '') ?>
+                                    <?php echo htmlspecialchars($goal['metric_current'] ? $goal['metric_current'] .  ' / ' : '');
+                                    echo htmlspecialchars($goal['metric_target'] ?? '');
+
+                                    // + Progress only on your own goals
+                                    if ($is_owner && $goal['metric_current'] !== null): ?>
+                                                <form method="POST" action="goals.php" style="display:inline">
+                                                    <input type="hidden" name="id" value="<?= $goal['goal_id'] ?>">
+                                                    <!-- the clicked button sends its own action -->
+                                                    <button type="submit" name="action" value="increment" class="btn btn-sm btn-secondary"> + </button>
+                                                    <button type="submit" name="action" value="decrement" class="btn btn-sm btn-secondary"> - </button>
+                                                </form>
+
+                                    <?php elseif ($is_owner): ?>
+                                                <!-- No metric: mark done manually -->
+                                                <form method="POST" action="goals.php" style="display:inline">
+                                                    <input type="hidden" name="id" value="<?= $goal['goal_id'] ?>">
+                                                    <button type="submit" name="action" value="complete" class="btn btn-sm">Complete</button>
+                                                </form>
+                                    <?php endif; ?>
                                 </td>
 
                                 <!-- Dropdown menu for goal actions (owner only) -->
@@ -221,14 +265,6 @@ $completedGoals = $historyStmt->fetchAll();
 
                                         <div class="dropdown-content">
 
-                                            <!-- Changes use POST forms; Edit is a link since it only views a page -->
-                                            <?php if ($goal['metric_current'] !== null): ?>
-                                                <form method="POST" action="goals.php" style="display:inline">
-                                                    <input type="hidden" name="action" value="update">
-                                                    <input type="hidden" name="id" value="<?= $goal['goal_id'] ?>">
-                                                    <button type="submit" class="btn btn-sm btn-secondary">+ Progress</button>
-                                                </form>
-                                            <?php endif; ?>
                                     
                                             <!-- send to edit page or modal form -->
                                             <a href="edit_goal.php?id=<?= $goal['goal_id'] ?>" class="btn btn-sm">
