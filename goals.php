@@ -273,7 +273,7 @@ $completedGoals = $historyStmt->fetchAll();
 
 <body>
     <div class="header">
-    <!-- Bar for Goals, Friends, Notifications, Add Goal -->
+        <!-- Bar for Goals, Friends, Notifications, Add Goal -->
         <h1 class="rubik">PACT</h1>
 
             <nav class="nav-bar">
@@ -297,141 +297,138 @@ $completedGoals = $historyStmt->fetchAll();
             </nav>
     </div>
 
-<div class="goal-container">
-<div class="card">
+    <div class="goal-container">
+        <div class="card">
 
-    <h2>Goal Management</h2>
+            <h2>Goal Management</h2>
 
-    <form method="GET" action="goals.php" class="search-bar">
+            <form method="GET" action="goals.php" class="search-bar">
 
-        <input type="text" name="search"
-            placeholder="Search goals..."
-            value="<?= htmlspecialchars($search) ?>">
+                <input type="text" name="search"
+                    placeholder="Search goals..."
+                    value="<?= htmlspecialchars($search) ?>">
 
-        <button type="submit" class="btn">Search</button>
+                <button type="submit" class="btn">Search</button>
 
-        <?php if (!empty($search)): ?>
-            <a href="goals.php" class="btn btn-secondary">Clear</a>
-        <?php endif; ?>
-
-    </form>
-
-    <table>
-        <thead>
-            <tr>
-                <th>Title</th>
-                <th>Description</th>
-                <th>Category</th>
-                <th>Target</th>
-                <th>Current Progress</th>
-                <th> </th>
-            </tr>
-        </thead>
-
-        <tbody>
-
-            <?php if (count($goals) > 0): ?>
-
-                <?php foreach ($goals as $goal): ?>
-
-                <tr>
-                    <td><?= htmlspecialchars($goal['title']) ?></td>
-
-                    <td><?= htmlspecialchars($goal['description'] ?? '') ?></td>
-
-                    <td><?= htmlspecialchars($goal['category'] ?? '') ?></td>
-
-                    <td><?= htmlspecialchars($goal['metric_target'] ?? '') ?></td>
-
-                    <td>
-                        <?= htmlspecialchars($goal['metric_current'] ? $goal['metric_current'] .  ' / ' : '') ?>
-                        
-                        <?= htmlspecialchars($goal['metric_target'] ?? '') ?>
-                    </td>
-
-                    <td>
-             <div class="action-menu">
-
-                        <button type="button" class="dots-button"
-                            onclick="toggleMenu(this)">⋮</button>
-
-                        <div class="dropdown-content">
-
-                        <!-- Changes use POST forms; Edit is a link since it only views a page -->
-                        <?php if ($goal['metric_current'] !== null): ?>
-                            <form method="POST" action="goals.php" style="display:inline">
-                                <input type="hidden" name="action" value="update">
-                                <input type="hidden" name="id" value="<?= $goal['goal_id'] ?>">
-                                <button type="submit" class="btn btn-sm btn-secondary">+ Progress</button>
-                            </form>
-                        <?php endif; ?>
-                        
-                        <!-- send to edit page or modal form -->
-                        <a href="edit_goal.php?id=<?= $goal['goal_id'] ?>" class="btn btn-sm">
-                            Edit
-                        </a>
-
-                        <form method="POST" action="goals.php" style="display:inline"
-                            onsubmit="return confirm('Delete this goal?')">
-                            <input type="hidden" name="action" value="delete">
-                            <input type="hidden" name="id" value="<?= $goal['goal_id'] ?>">
-                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
-                        </form>
-                    </td>
-                </tr>
-
-                <?php endforeach; ?>
-
-            <?php else: ?>
-
-                <tr>
-                    <td colspan="7">No goals found.</td>
-                </tr>
-
-            <?php endif; ?>
-
-        </tbody>
-    </table>
-    </div>
-
-
-    <div class="card">
-        <h2>Goal History</h2>
-
-        <table>
-            <thead>
-                <tr>
-                    <th>Title</th>
-                    <th>Date Completed</th>
-                </tr>
-            </thead>
-
-            <tbody>
-
-                <?php if (count($completedGoals) > 0): ?>
-
-                    <?php foreach ($completedGoals as $goal): ?>
-
-                    <tr>
-                        <td><?= htmlspecialchars($goal['title']) ?></td>
-
-                        <td><?= htmlspecialchars($goal['completed_date']) ?></td>
-                    </tr>
-
-                    <?php endforeach; ?>
-
-                <?php else: ?>
-
-                    <tr>
-                        <td colspan="2">No completed goals yet.</td>
-                    </tr>
-
+                <?php if (!empty($search)): ?>
+                    <a href="goals.php" class="btn btn-secondary">Clear</a>
                 <?php endif; ?>
 
-            </tbody>
-        </table>
+            </form>
+
+            <!-- Table displaying active goals -->
+            <table>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Description</th>
+                        <th>Category</th>
+                        <th>Target</th>
+                        <th>Current Progress</th>
+                        <th> </th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <?php if (count($goals) > 0): ?>
+
+                        <?php foreach ($goals as $goal): ?>
+                            <tr>
+                                <td><?= htmlspecialchars($goal['title']) ?></td>
+                                <td><?= htmlspecialchars($goal['description'] ?? '') ?></td>
+                                <td><?= htmlspecialchars($goal['category'] ?? '') ?></td>
+                                <td><?= htmlspecialchars($goal['metric_target'] ?? '') ?></td>
+                                <td>
+                                    <?= htmlspecialchars($goal['metric_current'] ? $goal['metric_current'] .  ' / ' : '') ?>
+                                    <?= htmlspecialchars($goal['metric_target'] ?? '') ?>
+                                </td>
+
+                                <td>
+                                    <div class="action-menu">
+                                         <button type="button" class="dots-button"
+                                            onclick="toggleMenu(this)">⋮</button>
+
+                                        <div class="dropdown-content">
+
+                                            <!-- Changes use POST forms; Edit is a link since it only views a page -->
+                                            <?php if ($goal['metric_current'] !== null): ?>
+                                                <form method="POST" action="goals.php" style="display:inline">
+                                                    <input type="hidden" name="action" value="update">
+                                                    <input type="hidden" name="id" value="<?= $goal['goal_id'] ?>">
+                                                    <button type="submit" class="btn btn-sm btn-secondary">+ Progress</button>
+                                                </form>
+                                            <?php endif; ?>
+                                    
+                                            <!-- send to edit page or modal form -->
+                                            <a href="edit_goal.php?id=<?= $goal['goal_id'] ?>" class="btn btn-sm">
+                                                Edit
+                                            </a>
+
+                                            <form method="POST" action="goals.php" style="display:inline"
+                                                onsubmit="return confirm('Delete this goal?')">
+                                                <input type="hidden" name="action" value="delete">
+                                                <input type="hidden" name="id" value="<?= $goal['goal_id'] ?>">
+                                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                            </form>
+                                         </div>
+                                    </div>
+                                </td>
+                            </tr>
+
+                        <?php endforeach; ?>
+
+                    <?php else: ?>
+                        <tr>
+                            <td colspan="7">No goals found.</td>
+                        </tr>
+                    <?php endif; ?>
+
+                </tbody>
+            </table>
+        </div>
+        
+
+
+        <div class="card">
+
+            <h2>Goal History</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Date Completed</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <?php if (count($completedGoals) > 0): ?>
+
+                        <?php foreach ($completedGoals as $goal): ?>
+
+                            <tr>
+                                <td><?= htmlspecialchars($goal['title']) ?></td>
+
+                                <td><?= htmlspecialchars($goal['completed_date']) ?></td>
+                            </tr>
+
+                        <?php endforeach; ?>
+
+                    <?php else: ?>
+
+                        <tr>
+                            <td colspan="2">No completed goals yet.</td>
+                        </tr>
+
+                    <?php endif; ?>
+
+                </tbody>
+            </table>
+
+        </div>
     </div>
-</div>
 
     <!-- 3 Dot Menu Button -->
     <script>
