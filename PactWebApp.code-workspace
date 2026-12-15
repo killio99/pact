@@ -1,0 +1,17 @@
+{
+	"folders": [
+		{
+			"path": ".."
+		},
+		{
+			"path": "../../mySQL Lab"
+		},
+		{
+			"path": "../../../cfa_crm"
+		},
+		{
+			"path": "../../../login_system"
+		}
+	],
+	"settings": {}
+}
