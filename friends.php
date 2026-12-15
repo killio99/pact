@@ -14,7 +14,7 @@ $user_id = $_SESSION['user_id'] ?? 0;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
 
-    //id is the id of your friend selected
+    //id is the id of user selected, or the FRQ selected
     $id = $_POST['id'] ?? '';
 
     //for delete, acceptFR, and rejectFR we have IDs from the row, for sendFR we query them here
@@ -41,9 +41,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // makes the row in the friendship table
         // === 1 check makes sure friend_requst status update worked before doing this
         if ($stmt->rowCount() === 1) {
+
+            // The SELECT reads both user ids from the request row, and its result
+            // is inserted as the new friendship (no separate lookup needed).
             // Smaller id always goes first, so a pair can't be saved in both orders
-            $stmt = $pdo->prepare("INSERT INTO friendships (user_id_1, user_id_2) VALUES(LEAST(:sender_id, :receiver_id), GREATEST(:sender_id, :receiver_id))");
-            $stmt->execute([':sender_id' => $friend_id, ':receiver_id' => $user_id]);
+            $stmt = $pdo->prepare("INSERT INTO friendships (user_id_1, user_id_2)
+                SELECT LEAST(sender_id, receiver_id), GREATEST(sender_id, receiver_id)
+                FROM friend_requests WHERE request_id = :id");
+            $stmt->execute([':id' => $id]);
         }
 
         $pdo->commit();
@@ -95,7 +100,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }   
         }
     }
-} 
+}
+
+
+if (empty($friend_error)) {
+    header("Location: friends.php");
+    exit();
+}
+
 
 // Search Friends for user
 if (!empty($search)) {
@@ -264,6 +276,12 @@ $requests = $stmt->fetchAll();
                     <li>
                         <?= htmlspecialchars($request['first_name'] . ' ' . $request['last_name']) ?>
                         (<?= htmlspecialchars($request['username']) ?>)
+
+                        <form method="POST" action="friends.php">
+                            <input type="hidden" name="id" value="<?= $request['request_id'] ?>">
+                            <button type="submit" name="action" value="acceptFR" class="btn btn-sm">Accept</button>
+                            <button type="submit" name="action" value="rejectFR" class="btn btn-sm btn-danger">Deny</button>
+                        </form>
                     </li>
                 <?php endforeach; ?>
             <?php else: ?>

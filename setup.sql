@@ -89,3 +89,16 @@ INSERT INTO goals (user_id, title, description, category, metric_target, metric_
 -- Title only
 (4, 'Go for a walk every day', NULL, NULL, NULL, NULL, NULL, NULL),
 (1, 'Clean my room', NULL, NULL, NULL, NULL, NULL, NULL);
+
+
+-- Smaller user_id always goes in user_id_1
+INSERT INTO friendships (user_id_1, user_id_2) VALUES
+(1, 2), -- alex & jordan
+(3, 4); -- sam & taylor
+
+-- Log in as alex to test: sam's request shows up, taylor's is already pending
+INSERT INTO friend_requests (sender_id, receiver_id, status) VALUES
+(2, 1, 'accepted'), -- jordan -> alex (became the friendship above)
+(3, 1, 'pending'),  -- sam -> alex (alex can accept/deny)
+(1, 4, 'pending'),  -- alex -> taylor (sending again shows "Request already sent")
+(2, 3, 'rejected'); -- sam rejected jordan
