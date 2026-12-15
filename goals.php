@@ -6,8 +6,28 @@ requireLogin();
 //sets search to $_GET['search'] if it exists, otherwise its ''
 $search = $_GET['search'] ?? '';
 
-//can be current user, or also a different user you are viewing if its a friend
+// Logged-in user; the only id used for changes (delete / update)
 $user_id = $_SESSION['user_id'] ?? 0;
+
+// Whose goals to show: a friend's id from the URL, or your own
+$viewing_id = (int)($_GET['user_id'] ?? $user_id);
+$is_owner   = ($viewing_id === (int)$user_id);
+
+// Viewing someone else? Only allowed if you're friends (also gets their name)
+if (!$is_owner) {
+    $stmt = $pdo->prepare("SELECT u.username FROM users u
+        INNER JOIN friendships f
+            ON (f.user_id_1 = :user_id AND f.user_id_2 = u.user_id)
+            OR (f.user_id_2 = :user_id AND f.user_id_1 = u.user_id)
+        WHERE u.user_id = :viewing_id");
+    $stmt->execute([':user_id' => $user_id, ':viewing_id' => $viewing_id]);
+    $viewing_name = $stmt->fetchColumn();
+
+    if (!$viewing_name) {
+        header("Location: friends.php");
+        exit();
+    }
+}
 
 // Handle POST actions (delete / update) before loading goals
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -61,7 +81,7 @@ if (!empty($search)) {
     $stmt = $pdo->prepare($query);
     $stmt->execute([
         ':search' => '%' . $search . '%',
-        ':user_id' => $user_id
+        ':user_id' => $viewing_id
     ]);
 } 
 
@@ -72,7 +92,7 @@ else {
               ORDER BY goal_id DESC";
 
     $stmt = $pdo->prepare($query);
-    $stmt->execute([':user_id' => $user_id]);
+    $stmt->execute([':user_id' => $viewing_id]);
 }
 
 $goals = $stmt->fetchAll();
@@ -84,7 +104,7 @@ $historyQuery = "SELECT * FROM goals
                  ORDER BY completed_date DESC";
 
 $historyStmt = $pdo->prepare($historyQuery);
-$historyStmt->execute([':user_id' => $user_id]);
+$historyStmt->execute([':user_id' => $viewing_id]);
 
 $completedGoals = $historyStmt->fetchAll();
 ?>
@@ -124,9 +144,11 @@ $completedGoals = $historyStmt->fetchAll();
                     <img src="img/notification.png" alt="Notifications">
                 </a>
 
-                <a href="add_goal.php" class="btn btn-light">
-                    + Add Goal
-                </a>
+                <?php if ($is_owner): ?>
+                    <a href="add_goal.php" class="btn btn-light">
+                        + Add Goal
+                    </a>
+                <?php endif; ?>
 
             </nav>
     </div>
@@ -136,10 +158,15 @@ $completedGoals = $historyStmt->fetchAll();
 
         <div class="card">
 
-            <h2>Goal Management</h2>
+            <h2><?= $is_owner ? 'Goal Management' : htmlspecialchars($viewing_name) . "'s Goals" ?></h2>
 
             <!-- Search goals -->
             <form method="GET" action="goals.php" class="search-bar">
+
+                <!-- keeps the search on the friend being viewed -->
+                <?php if (!$is_owner): ?>
+                    <input type="hidden" name="user_id" value="<?= $viewing_id ?>">
+                <?php endif; ?>
 
                 <input type="text" name="search"
                     placeholder="Search goals..."
@@ -148,7 +175,7 @@ $completedGoals = $historyStmt->fetchAll();
                 <button type="submit" class="btn">Search</button>
 
                 <?php if (!empty($search)): ?>
-                    <a href="goals.php" class="btn btn-secondary">Clear</a>
+                    <a href="goals.php<?= $is_owner ? '' : '?user_id=' . $viewing_id ?>" class="btn btn-secondary">Clear</a>
                 <?php endif; ?>
 
             </form>
@@ -162,7 +189,9 @@ $completedGoals = $historyStmt->fetchAll();
                         <th>Category</th>
                         <!-- <th>Target</th> -->
                         <th>Current Progress</th>
-                        <th> </th>
+                        <?php if ($is_owner): ?>
+                            <th> </th>
+                        <?php endif; ?>
                     </tr>
                 </thead>
 
@@ -182,7 +211,8 @@ $completedGoals = $historyStmt->fetchAll();
                                     <?= htmlspecialchars($goal['metric_target'] ?? '') ?>
                                 </td>
 
-                                <!-- Dropdown menu for goal actions -->
+                                <!-- Dropdown menu for goal actions (owner only) -->
+                                <?php if ($is_owner): ?>
                                 <td>
                                     <!-- details/summary opens and closes without JS;
                                          sharing a name means only one menu is open at a time -->
@@ -215,13 +245,14 @@ $completedGoals = $historyStmt->fetchAll();
                                          </div>
                                     </details>
                                 </td>
+                                <?php endif; ?>
                             </tr>
 
                         <?php endforeach; ?>
 
                     <?php else: ?>
                         <tr>
-                            <td colspan="7">No goals found.</td>
+                            <td colspan="<?= $is_owner ? 5 : 4 ?>">No goals found.</td>
                         </tr>
                     <?php endif; ?>
 
@@ -240,7 +271,9 @@ $completedGoals = $historyStmt->fetchAll();
                     <tr>
                         <th>Title</th>
                         <th>Date Completed</th>
-                        <th> </th>
+                        <?php if ($is_owner): ?>
+                            <th> </th>
+                        <?php endif; ?>
                     </tr>
                 </thead>
 
@@ -254,6 +287,7 @@ $completedGoals = $historyStmt->fetchAll();
                                 <td><?= htmlspecialchars($goal['title']) ?></td>
                                 <td><?= htmlspecialchars($goal['completed_date']) ?></td>
 
+                                <?php if ($is_owner): ?>
                                 <td>
                                     <form method="POST" action="goals.php">
                                         <input type="hidden" name="action" value="delete">
@@ -264,6 +298,7 @@ $completedGoals = $historyStmt->fetchAll();
                                         </button>
                                     </form>
                                 </td>
+                                <?php endif; ?>
                             </tr>
 
                         <?php endforeach; ?>
@@ -271,7 +306,7 @@ $completedGoals = $historyStmt->fetchAll();
                     <?php else: ?>
 
                         <tr>
-                            <td colspan="2">No completed goals yet.</td>
+                            <td colspan="<?= $is_owner ? 3 : 2 ?>">No completed goals yet.</td>
                         </tr>
 
                     <?php endif; ?>

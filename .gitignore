@@ -1,2 +1,3 @@
 .env
 pact-workspace.code-workspace
+.DS_Store

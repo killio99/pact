@@ -253,7 +253,7 @@ $sent_requests = $stmt->fetchAll();
                     <th>Email</th>
                     <th>First</th>
                     <th>Last</th>
-                    <th>Friended At</th>
+                    <th>Friended On</th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -265,7 +265,12 @@ $sent_requests = $stmt->fetchAll();
                     <?php foreach ($friends as $friend): ?>
 
                     <tr>
-                        <td><?= htmlspecialchars($friend['username']) ?></td>
+                        <!-- Opens this friend's goals; their id goes in the URL -->
+                        <td>
+                            <a href="goals.php?user_id=<?= $friend['user_id'] ?>">
+                                <?= htmlspecialchars($friend['username']) ?>
+                            </a>
+                        </td>
 
                         <td><?= htmlspecialchars($friend['email']) ?></td>
 
