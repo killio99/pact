@@ -1,6 +1,7 @@
 <?php
 require_once 'auth.php';
 require_once 'db.php';
+requireLogin();
 
 // Get the goal ID from the URL
 $id = $_GET['id'] ?? null;

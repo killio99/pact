@@ -17,8 +17,11 @@ if (isset($_SESSION['last_activity']) && time() - $_SESSION['last_activity'] > S
 }
 
 function requireLogin(): void {
-    if (empty($_SESSION['username'])) {
-        header('Location: ../login.php');
+    if (empty($_SESSION['username']) || empty($_SESSION['user_id'])) {
+        session_unset();
+        session_destroy();
+        session_start(); // fresh, empty session so a new login can still save data
+        header('Location: login.php');
         exit();
     }
 }

@@ -1,6 +1,7 @@
 <?php
 require_once 'db.php';
 require_once 'auth.php';
+requireLogin();
 
 //sets search to $_GET['search'] if it exists, otherwise its ''
 $search = $_GET['search'] ?? '';
@@ -99,14 +100,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }   
         }
+    } else if ($action === 'cancelFR'){
+        $stmt = $pdo->prepare("DELETE FROM friend_requests WHERE request_id = :id AND sender_id = :user_id AND status = 'pending'");
+        $stmt->execute([':id' => $id, ':user_id' => $user_id]);
+    }
+
+    // If all went well it refreshes
+    if (!$friend_error) {
+        header("Location: friends.php");
+        exit();
     }
 }
 
 
-if (empty($friend_error)) {
-    header("Location: friends.php");
-    exit();
-}
 
 
 // Search Friends for user
@@ -149,6 +155,18 @@ $stmt = $pdo->prepare($query);
 $stmt->execute([':user_id' => $user_id]);
 
 $requests = $stmt->fetchAll();
+
+// Pending friend requests the user sent (joins on receiver to show who it went to)
+$query = "SELECT r.request_id, r.created_at, u.username, u.first_name, u.last_name
+    FROM friend_requests r
+    INNER JOIN users u ON u.user_id = r.receiver_id
+    WHERE r.sender_id = :user_id
+    AND r.status = 'pending'
+    ORDER BY r.created_at DESC";
+$stmt = $pdo->prepare($query);
+$stmt->execute([':user_id' => $user_id]);
+
+$sent_requests = $stmt->fetchAll();
 ?>
 
 <!DOCTYPE html>
@@ -184,10 +202,18 @@ $requests = $stmt->fetchAll();
                 <!-- Form with a text box and single click, no seperate page like in goals -->
                 <form method="POST" action="friends.php" class="friendRequest">
                     <input type="hidden" name="action" value="sendFR" />
-                    <input type="text" name="username"
-                        placeholder="Enter Username..."
-                        required/>
-                    <button type="submit" class="btn btn-light"> + Add Friend </button>
+
+                    <!-- Text box and button in one row; error goes underneath -->
+                    <div class="friend-search">
+                        <input type="text" name="username"
+                            placeholder="Enter Username..."
+                            required/>
+                        <button type="submit" class="btn btn-light"> + Add Friend </button>
+                    </div>
+
+                    <?php if ($friend_error): ?>
+                        <p class="error-text"><?= htmlspecialchars($friend_error) ?></p>
+                    <?php endif; ?>
                 </form>
 
             </nav>
@@ -269,7 +295,7 @@ $requests = $stmt->fetchAll();
 
     <!-- right hand side column for adding a friend -->
     <aside>
-        <h3>Friend Requests</h3>
+        <h3>Incoming</h3>
         <ul>
             <?php if (count($requests) > 0): ?>
                 <?php foreach ($requests as $request): ?>
@@ -286,6 +312,25 @@ $requests = $stmt->fetchAll();
                 <?php endforeach; ?>
             <?php else: ?>
                 <li>No pending requests.</li>
+            <?php endif; ?>
+        </ul>
+
+        <h3>Your Requests</h3>
+        <ul>
+            <?php if (count($sent_requests) > 0): ?>
+                <?php foreach ($sent_requests as $request): ?>
+                    <li>
+                        <?= htmlspecialchars($request['first_name'] . ' ' . $request['last_name']) ?>
+                        (<?= htmlspecialchars($request['username']) ?>)
+
+                        <form method="POST" action="friends.php">
+                            <input type="hidden" name="id" value="<?= $request['request_id'] ?>">
+                            <button type="submit" name="action" value="cancelFR" class="btn btn-sm">Cancel</button>
+                        </form>
+                    </li>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <li>No sent requests.</li>
             <?php endif; ?>
         </ul>
     </aside>

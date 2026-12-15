@@ -98,7 +98,15 @@ button, input, select, textarea {
 }
 
 /* Add Friend form in the header */
+/* Stacks the search row and the error message */
 .friendRequest {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* Text box and button side by side */
+.friend-search {
     display: flex;
     gap: 8px;
     align-items: center;
@@ -319,4 +327,11 @@ aside form {
 
 .logo-dropdown a:hover {
     background: #f1f1f1;
+}
+
+/* Add Friend error, under the username box */
+.error-text {
+    margin: 0;
+    font-size: 13px;
+    color: #ffb3b3; /* light red, readable on the teal header */
 }

@@ -1,6 +1,7 @@
 <?php
 require_once 'db.php';
 require_once 'auth.php';
+requireLogin();
 
 //sets search to $_GET['search'] if it exists, otherwise its ''
 $search = $_GET['search'] ?? '';
