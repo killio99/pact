@@ -207,6 +207,23 @@ input[type="text"] {
     margin-bottom: 15px;
 }
 
+/* "Don't have an account? Register" line under the login / register forms */
+.form-link {
+    margin: 20px 0 0;
+    font-size: 14px;
+    color: #666;
+}
+
+.form-link a {
+    color: #287F81;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.form-link a:hover {
+    text-decoration: underline;
+}
+
 /* Action menu */
 .action-menu {
     position: relative;

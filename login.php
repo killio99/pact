@@ -55,35 +55,35 @@
 <head>
     <meta charset="UTF-8">
     <title>Login</title>
-    <style>
-        body { font-family: sans-serif; background: #F8F9FA; padding: 20px; }
-        .card { background: white; padding: 25px; max-width: 500px; margin: 0 auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-        h2 { color: #287F81; margin-top: 0; }
-        .form-group { margin-bottom: 15px; }
-        label { display: block; margin-bottom: 5px; font-weight: bold; }
-        input, select { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
-        .btn { background: #287F81; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; }
-        .error { background: #f8d7da; color: #12494a; padding: 10px; border-radius: 4px; margin-bottom: 15px; }
-    </style> 
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <form style="max-width: 600px" action="login.php" method="post">
-        <label for="username">Username:</label>
-        <input type="text" id="username" name="username" maxlength="50" required>
-        <br>
-        <br>
-        <label for="password">Password:</label>
-        <input type="password" id="password" name="password" maxlength="255" required>
-        <br>
-        <?php
-            if ($error !== null){
-                echo '<p>' . htmlspecialchars($error) . '</p>';
-            }
-        ?>
-        <br>
-        <button type="submit">Login</button>
+
+<!-- Same card and form classes as Add / Edit Goal -->
+<div class="card form-card">
+
+    <h2>Log In</h2>
+
+    <?php if ($error !== null): ?>
+        <div class="error"><?= htmlspecialchars($error) ?></div>
+    <?php endif; ?>
+
+    <form action="login.php" method="post">
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" maxlength="50" required>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" maxlength="255" required>
+        </div>
+
+        <button type="submit" class="btn">Log In</button>
     </form>
-    <br>
-    <a href="register.php">Register an account</a>
+
+    <p class="form-link">Don't have an account? <a href="register.php">Register</a></p>
+
+</div>
 </body>
 </html>
