@@ -77,54 +77,6 @@ $completedGoals = $historyStmt->fetchAll();
         font-style: normal;
         }
 
-        .action-menu {
-            position: relative;
-            display: inline-block;
-        }
-
-        .dots-button {
-            background: none;
-            border: none;
-            font-size: 22px;
-            cursor: pointer;
-            color: #426B8C;
-            padding: 4px 10px;
-        }
-
-        .dropdown-content {
-            display: none;
-            position: absolute;
-            right: 0;
-            background: white;
-            min-width: 140px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
-            border-radius: 6px;
-            z-index: 10;
-        }
-
-        .dropdown-content.show {
-            display: block;
-        }
-
-        .dropdown-content a,
-        .dropdown-content button {
-            display: block;
-            width: 100%;
-            padding: 10px;
-            text-align: left;
-            border: none;
-            background: white;
-            color: #333;
-            text-decoration: none;
-            cursor: pointer;
-            font-size: 14px;
-        }
-
-        .dropdown-content a:hover,
-        .dropdown-content button:hover {
-            background: #f1f1f1;
-        }
-        
         body {
             font-family: Arial, sans-serif;
             background: #F8F9FA;
@@ -246,6 +198,13 @@ $completedGoals = $historyStmt->fetchAll();
             align-items: center;
         }
 
+        .nav-icon img {
+            width: 30px;
+            height: 30px;
+            object-fit: contain;
+            display: block;
+        }
+
         .nav-icon:hover {
             opacity: 0.7;
         }
@@ -261,6 +220,54 @@ $completedGoals = $historyStmt->fetchAll();
         .add-goal-btn:hover {
             background: #e9eef2;
         }
+
+         .action-menu {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dots-button {
+            background: none;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+            color: #426B8C;
+            padding: 4px 10px;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background: white;
+            min-width: 140px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            border-radius: 6px;
+            z-index: 10;
+        }
+
+        .dropdown-content.show {
+            display: block;
+        }
+
+        .dropdown-content a,
+        .dropdown-content button {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            text-align: left;
+            border: none;
+            background: white;
+            color: #333;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .dropdown-content a:hover,
+        .dropdown-content button:hover {
+            background: #f1f1f1;
+        }
     </style>
 </head>
 
@@ -272,7 +279,7 @@ $completedGoals = $historyStmt->fetchAll();
             <nav class="nav-bar">
 
                 <a href="goals.php" class="nav-link">
-                    Goals
+                    Goals  
                 </a>
 
                 <a href="friends.php" class="nav-link">
@@ -280,7 +287,7 @@ $completedGoals = $historyStmt->fetchAll();
                 </a>
 
                 <a href="notifications.php" class="nav-icon" title="Notifications">
-                    <span>&#128276;</span>
+                    <img src="img/notification.png" alt="Notifications">
                 </a>
 
                 <a href="add_goal.php" class="btn add-goal-btn">
@@ -346,7 +353,7 @@ $completedGoals = $historyStmt->fetchAll();
              <div class="action-menu">
 
                         <button type="button" class="dots-button"
-                            onclick="toggleMenu(this)">&#8942;</button>
+                            onclick="toggleMenu(this)">⋮</button>
 
                         <div class="dropdown-content">
 
