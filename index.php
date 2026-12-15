@@ -71,9 +71,15 @@
         <a href="register.php">SIGN UP</a>
     </nav>
 
-   <main class="main-content">
-        <p class="tagline">STAY ON TRACK WITH A</p>
-        <h1 class="logo">PACT!</h1>
+    <main class="main-content">
+        <div class="title-container">
+            <img src="img/logo.png" alt="PACT logo" class="title-image">
+
+            <div>
+                <p class="tagline">STAY ON TRACK WITH A</p>
+                <h1 class="logo">PACT!</h1>
+            </div>
+        </div>
     </main>
 </body>
 </html>

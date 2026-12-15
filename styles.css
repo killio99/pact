@@ -302,7 +302,7 @@ aside form {
 .logo-menu summary {
     cursor: pointer;
     list-style: none;
-    font-size: 40px
+    font-size: 38px;
 }
 
 /* Dropdown links */
@@ -334,4 +334,30 @@ aside form {
     margin: 0;
     font-size: 13px;
     color: #ffb3b3; /* light red, readable on the teal header */
+}
+
+/* Goal History Delete */
+.trash-button {
+    background: none;
+    border: none;
+    color: #888;
+    font-size: 22px;
+    cursor: pointer;
+    padding: 4px 8px;
+}
+
+.trash-button:hover {
+    color: #dc3545;
+}
+
+.title-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+.title-image {
+    width: 200px;
+    height: auto;
 }
