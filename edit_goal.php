@@ -38,16 +38,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $metric_current = $_POST['metric_current'];
     $due_date = $_POST['due_date'];
 
+    $title_error = '';
+    $metric_error = '';
+
     // Check if title is empty
     if (empty($title)) {
-        $error = "Please enter a goal title.";
-    } else {
+        $title_error = "Please enter a goal title.";
+    }
+
+    // Both or neither: one filled and the other empty is an error
+    if (($metric_target === '') !== ($metric_current === '')) {
+        $metric_error = "Enter both a target and current progress, or leave both empty.";
+    }
+
+    if (!$title_error && !$metric_error) {
 
         $description = ($description === '') ? null : $description;
         $category = ($category === '') ? null : $category;
-        $metric_target = ($metric_target === '') ? null : $metric_target;
         $metric_current = ($metric_current === '') ? null : $metric_current;
+        $metric_target = ($metric_target === '') ? null : $metric_target;
         $due_date = ($due_date === '') ? null : $due_date;
+        
 
         // Update goal in the database
         $update_stmt = $pdo->prepare("UPDATE goals SET
@@ -100,11 +111,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <h2>Edit Goal #<?= htmlspecialchars($goal['goal_id']) ?></h2>
 
-    <!-- Display error if title is empty -->
-    <?php if (!empty($error)): ?>
-        <div class="error">
-            <?= htmlspecialchars($error) ?>
-        </div>
+    <!-- Display errors (only set after a failed submit) -->
+    <?php if (!empty($title_error)): ?>
+        <div class="error"><?= htmlspecialchars($title_error) ?></div>
+    <?php endif; ?>
+
+    <?php if (!empty($metric_error)): ?>
+        <div class="error"><?= htmlspecialchars($metric_error) ?></div>
     <?php endif; ?>
 
 

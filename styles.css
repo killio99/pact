@@ -116,6 +116,11 @@ th {
     background: #f1f1f1;
 }
 
+/* Progress, +, and - stay on one line; the column widens to fit */
+.progress-cell {
+    white-space: nowrap;
+}
+
 /* Buttons*/
 .btn {
     background: #287F81;

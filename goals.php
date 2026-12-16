@@ -86,6 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             WHERE goal_id = :id
                             AND user_id = :user_id
                             AND metric_current IS NULL
+                            AND metric_target IS NULL
                             AND completed_date IS NULL");
         $stmt->execute([
             ':id' => $id,
@@ -232,8 +233,9 @@ $quote = $_SESSION['quote'];
                         <th>Title</th>
                         <th>Description</th>
                         <th>Category</th>
-                        <!-- <th>Target</th> -->
                         <th>Current Progress</th>
+                        <th>Due Date</th>
+                        <th>Created</th>
                         <?php if ($is_owner): ?>
                             <th> </th>
                         <?php endif; ?>
@@ -251,26 +253,35 @@ $quote = $_SESSION['quote'];
                                 <td><?= htmlspecialchars($goal['title']) ?></td>
                                 <td><?= htmlspecialchars($goal['description'] ?? '') ?></td>
                                 <td><?= htmlspecialchars($goal['category'] ?? '') ?></td>
-                                <td>
-                                    <?= htmlspecialchars($goal['metric_current'] ? $goal['metric_current'] .  ' / ' : '') ?>
-                                    <?= htmlspecialchars($goal['metric_target'] ?? '') ?>
-
-                                    <!-- Progress controls, only on your own goals -->
-                                    <?php if ($is_owner): ?>
-                                        <form method="POST" action="goals.php" style="display:inline">
-                                            <input type="hidden" name="id" value="<?= $goal['goal_id'] ?>">
-
-                                            <?php if ($goal['metric_current'] !== null): ?>
+                                <td class="progress-cell">
+                                    <!-- need both -->
+                                    <?php if ($goal['metric_target'] !== null || $goal['metric_current'] !== null): ?>
+                                        <!-- Metric goal: progress (current / target) and +/- buttons -->
+                                        <?= htmlspecialchars($goal['metric_current']) ?>
+                                        /
+                                        <?= htmlspecialchars($goal['metric_target']) ?>
+                                        
+                                        <?php if ($is_owner): ?>
+                                            <form method="POST" action="goals.php" style="display:inline">
+                                                <input type="hidden" name="id" value="<?= $goal['goal_id'] ?>">
                                                 <!-- the clicked button sends its own action -->
                                                 <button type="submit" name="action" value="increment" class="btn btn-sm btn-secondary"> + </button>
                                                 <button type="submit" name="action" value="decrement" class="btn btn-sm btn-secondary"> - </button>
-                                            <?php else: ?>
-                                                <!-- No metric: mark done manually -->
-                                                <button type="submit" name="action" value="complete" class="btn btn-sm">Complete</button>
-                                            <?php endif; ?>
+                                            </form>
+                                        <?php endif; ?>
+
+                                    <?php elseif ($is_owner): ?>
+                                        <!-- No metric: only a Complete button -->
+                                        <form method="POST" action="goals.php" style="display:inline">
+                                            <input type="hidden" name="id" value="<?= $goal['goal_id'] ?>">
+                                            <button type="submit" name="action" value="complete" class="btn btn-sm">Complete</button>
                                         </form>
                                     <?php endif; ?>
                                 </td>
+
+                                <!-- Dates; due date is optional -->
+                                <td><?= $goal['due_date'] ? date('M j, Y', strtotime($goal['due_date'])) : '' ?></td>
+                                <td><?= date('M j, Y', strtotime($goal['created_at'])) ?></td>
 
                                 <!-- Dropdown menu for goal actions (owner only) -->
                                 <?php if ($is_owner): ?>
@@ -305,7 +316,7 @@ $quote = $_SESSION['quote'];
 
                     <?php else: ?>
                         <tr>
-                            <td colspan="<?= $is_owner ? 5 : 4 ?>">No goals found.</td>
+                            <td colspan="<?= $is_owner ? 7 : 6 ?>">No goals found.</td>
                         </tr>
                     <?php endif; ?>
 

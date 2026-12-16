@@ -3,7 +3,8 @@ require_once 'auth.php';
 require_once 'db.php';
 requireLogin();
 
-$errors = [];
+$title_error = '';
+$metric_error = '';
 
 // Get the user's ID
 $user_id = $_SESSION['user_id'];
@@ -19,23 +20,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Check if required fields are empty
     if (empty($title)) {
-        $errors[] = "Please enter a goal title.";
+        $title_error = "Please enter a goal title.";
     }
 
-    if (empty($errors)) {
+    // Both or neither: one filled and the other empty is an error
+    if (($metric_target === '') !== ($metric_current === '')) {
+        $metric_error = "Enter both a target and current progress, or leave both empty.";
+    }
+
+    // best case section
+    if (!$title_error && !$metric_error) {
 
         // Convert empty optional fields to NULL
         $description = ($description === '') ? null : $description;
         $category = ($category === '') ? null : $category;
+        $metric_current = ($metric_current === '') ? null : $metric_current;
         $metric_target = ($metric_target === '') ? null : $metric_target;
         $due_date = ($due_date === '') ? null : $due_date;
-
-        // Set starting progress to 0 if a target is entered
-        if ($metric_target !== null && $metric_current === '') {
-            $metric_current = 0;
-        } else {
-            $metric_current = ($metric_current === '') ? null : $metric_current;
-        }
+        
 
         // Insert the new goal into the database
         $stmt = $pdo->prepare("INSERT INTO goals
@@ -74,10 +76,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <h2>Add New Goal</h2>
 
     <!-- Display errors if any fields are missing -->
-    <?php if (!empty($errors)): ?>
-        <div class="error">
-            <?php foreach ($errors as $e) echo "<div>" . htmlspecialchars($e) . "</div>"; ?>
-        </div>
+    <?php if ($title_error): ?>
+        <div class="error"><?= htmlspecialchars($title_error) ?></div>
+    <?php endif; ?>
+
+    <?php if ($metric_error): ?>
+        <div class="error"><?= htmlspecialchars($metric_error) ?></div>
     <?php endif; ?>
 
 

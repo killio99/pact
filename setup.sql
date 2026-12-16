@@ -61,18 +61,21 @@ INSERT INTO users (username, email, first_name, last_name, password_hash) VALUES
 ('taylor', 'taylor@example.com', 'Taylor', 'Nguyen', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi');
 
 -- NULL = optional column left empty
+-- Categories must match the dropdown in add_goal.php / edit_goal.php:
+-- Personal, Health & Fitness, Education, Career, Finance, Other
+-- Target and current progress are both set or both NULL
 INSERT INTO goals (user_id, title, description, category, metric_target, metric_current, due_date, completed_date) VALUES
 -- All optional columns filled in
-(1, 'Study 2 hours a day for finals', 'Focus on calc and chem first, use practice exams from the course site', 'Study', 2, 0, '2026-12-18', NULL),
+(1, 'Study 2 hours a day for finals', 'Focus on calc and chem first, use practice exams from the course site', 'Education', 2, 0, '2026-12-18', NULL),
 (2, 'Read 30 minutes every day', 'Fiction counts, aim to finish two books by New Year', 'Personal', 30, 10, '2026-12-31', NULL),
 -- Completed goal
-(3, 'Drink 8 glasses of water a day', 'Keep a water bottle at my desk and refill it after each class', 'Health', 8, 8, '2026-12-01', '2026-11-29'),
+(3, 'Drink 8 glasses of water a day', 'Keep a water bottle at my desk and refill it after each class', 'Health & Fitness', 8, 8, '2026-12-01', '2026-11-29'),
 -- Has a target but no description or due date
-(1, 'Workout tomorrow', NULL, 'Fitness', 45, 20, NULL, NULL),
+(1, 'Workout tomorrow', NULL, 'Health & Fitness', 45, 20, NULL, NULL),
 (4, 'Read 50 pages a week', NULL, 'Personal', 50, 25, NULL, NULL),
 -- Description and category, but no target
-(2, 'Learn basic Spanish', 'Duolingo on weekdays, watch a show in Spanish on weekends', 'Personal', NULL, NULL, NULL, NULL),
-(3, 'Finish my final project', 'Backend is done, still need the frontend and the write-up', 'Work', NULL, NULL, '2026-12-12', NULL),
+(2, 'Learn basic Spanish', 'Duolingo on weekdays, watch a show in Spanish on weekends', 'Education', NULL, NULL, NULL, NULL),
+(3, 'Finish my final project', 'Backend is done, still need the frontend and the write-up', 'Career', NULL, NULL, '2026-12-12', NULL),
 -- Title only
 (4, 'Go for a walk every day', NULL, NULL, NULL, NULL, NULL, NULL),
 (1, 'Clean my room', NULL, NULL, NULL, NULL, NULL, NULL);
